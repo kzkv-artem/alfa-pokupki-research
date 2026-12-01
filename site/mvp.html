@@ -468,7 +468,7 @@ function mapHTML(list){
     </svg>
     ${pins}
     ${sel ? `<button class="mapcard tap" data-a="open" data-x="${sel.id}"><span class="sw" style="background:${sel.g}">${sel.em}</span><span style="flex:1;min-width:0"><b style="display:block">${esc(sel.name)}</b><span style="font-size:13px;color:var(--muted)">${esc(sel.kind)} · ★ ${sel.rating}${sel.friends.length ? ' · друзья были здесь' : ''}</span></span>${IC.chev}</button>`
-      : `<div class="mapcard" style="justify-content:center;font-size:13.5px;color:var(--ink2)">Зелёная обводка — места, где вы платили через Ясень</div>`}
+      : `<div class="mapcard" style="justify-content:center;font-size:13.5px;color:var(--ink2)">Зелёная обводка — места, где вы платили через Покупки</div>`}
   </div>`;
 }
 
@@ -554,7 +554,7 @@ function scrMe(){
 function pgPlace(id){
   const p = P(id), can = S.paidPlaces.has(id), mine = S.myRev[id];
   const rv = revs(id), fr = rv.filter(r => isFriend(r.who) || r.mine), other = rv.filter(r => !(isFriend(r.who) || r.mine));
-  const rcard = r => `<div class="rev" style="background:var(--card);border:1px solid var(--line)"><div class="who">${F[r.who] ? av(r.who, 'sm') : `<span class="av sm" style="background:#999">${esc(r.who[0])}</span>`}<b>${r.mine ? 'Ваш отзыв' : esc(whoName(r.who))}</b><span class="star" style="font-size:12px">${'★'.repeat(r.st)}</span><span style="margin-left:auto;color:var(--muted);font-size:12px">${esc(r.d)}</span></div><p>${esc(r.t)}</p><div class="paid" style="margin-top:6px">${IC.check}Гость оплатил счёт здесь через Ясень</div></div>`;
+  const rcard = r => `<div class="rev" style="background:var(--card);border:1px solid var(--line)"><div class="who">${F[r.who] ? av(r.who, 'sm') : `<span class="av sm" style="background:#999">${esc(r.who[0])}</span>`}<b>${r.mine ? 'Ваш отзыв' : esc(whoName(r.who))}</b><span class="star" style="font-size:12px">${'★'.repeat(r.st)}</span><span style="margin-left:auto;color:var(--muted);font-size:12px">${esc(r.d)}</span></div><p>${esc(r.t)}</p><div class="paid" style="margin-top:6px">${IC.check}Гость оплатил счёт здесь через Покупки</div></div>`;
   const cta = mine ? '' : can
     ? `<div class="card" style="background:var(--greensoft);border-color:transparent"><div style="display:flex;gap:12px;align-items:center"><span class="ic" style="background:var(--card);color:var(--green)">${IC.check}</span><div style="flex:1"><b>Вы оплатили здесь счёт</b><div style="font-size:13.5px;color:var(--ink2)">Поэтому можете оставить отзыв — он получит отметку «Гость оплатил».</div></div></div><button class="btn k tap" style="margin-top:12px" data-a="review" data-x="${id}">Оставить отзыв</button></div>`
     : `<div class="lock"><span class="ic">${IC.lock}</span><div><b style="display:block;color:var(--ink)">Отзыв — только после оплаты</b>Оставить отзыв может гость, который оплатил счёт здесь через Покупки. Так в ленте нет накруток и рекламы под видом отзывов.</div></div>`;
@@ -646,7 +646,7 @@ function pgStatus(){
     <div class="kicker" style="margin-top:4px">Хачапури и вино · стол 7</div><h1 class="h1" style="font-size:30px">${all ? 'Все вернули 🎉' : 'Ждём доли'}</h1>
     <div class="card"><div class="bar g"><i style="width:${retPct()}%"></i></div><div class="meta" style="margin-top:10px"><b class="num" style="font-size:20px">${fmt(retSum())}</b><span>из ${fmt(owedSum())}</span></div></div>
     <div class="list" style="margin-top:12px">${others.map(p => `<div class="row">${av(p)}<span class="t"><b>${F[p].n}</b><span>${b.ret[p] ? (F[p].app ? 'Вернул в Покупках' : 'Оплатил по ссылке через СБП') : F[p].app ? 'Получил пуш в Покупках' : 'Получит ссылку'}${b.reminded[p] && !b.ret[p] ? ' · напомнили' : ''}</span></span><span class="r num">${fmt(sh[p])}<span>${b.ret[p] ? '<span style="color:var(--green);font-weight:700">✓ вернул</span>' : `<button class="lnk" data-a="nudge" data-x="${p}">Напомнить</button>`}</span></span></div>`).join('')}</div>
-    ${others.some(p => !F[p].app) ? `<div class="sec"><span class="kicker">Ссылка для тех, у кого нет Ясеня</span></div>
+    ${others.some(p => !F[p].app) ? `<div class="sec"><span class="kicker">Ссылка для тех, у кого нет приложения</span></div>
       <div class="card"><div class="sharebox">${IC.link}<span>netmonet.co/s/00812</span><button class="lnk" data-a="toast" data-x="Ссылка скопирована">${IC.copy}</button></div>
         <div style="display:flex;gap:8px;margin-top:10px"><button class="btn s sm tap" style="flex:1" data-a="toast" data-x="Открыли Telegram">Telegram</button><button class="btn s sm tap" style="flex:1" data-a="toast" data-x="Открыли WhatsApp">WhatsApp</button></div>
         <p class="sub" style="margin:10px 0 0;font-size:13px">Друг откроет ссылку, отметит свои позиции и оплатит из любого банка. Регистрация не нужна.</p></div>` : ''}
