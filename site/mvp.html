@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Альфа · Покупки</title>
+<meta name="theme-color" content="#F4F4F2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF3EA; --app:#F4F4F2; --card:#FFFFFF; --ink:#0B0B0B; --ink2:#3A3A36; --muted:#77776F; --soft:#EFEFEB; --line:#E6E6E1;
+  --brand:#EF3124; --brandsoft:#FDECEA; --brandink:#C21F15; --green:#18934F; --greensoft:#E4F4EA; --red:#E5484D; --amber:#B7791F; --ambersoft:#FBF1DC;
+  --mat:rgba(244,244,242,.78); --matline:rgba(0,0,0,.06); --scrim:rgba(10,10,10,.38); --frame:#0B0B0B;
+  --ease:cubic-bezier(.32,.72,0,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B0B0A; --app:#121211; --card:#1C1C1A; --ink:#F2F2EE; --ink2:#D3D3CD; --muted:#9A9A92; --soft:#252523; --line:#2D2D2A;
+  --brandsoft:#3A1512; --brandink:#FF8A80; --greensoft:#123222; --ambersoft:#33270F; --mat:rgba(18,18,17,.74); --matline:rgba(255,255,255,.07); --scrim:rgba(0,0,0,.55); --frame:#000; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0B0A; --app:#121211; --card:#1C1C1A; --ink:#F2F2EE; --ink2:#D3D3CD; --muted:#9A9A92; --soft:#252523; --line:#2D2D2A;
+  --brandsoft:#3A1512; --brandink:#FF8A80; --greensoft:#123222; --ambersoft:#33270F; --mat:rgba(18,18,17,.74); --matline:rgba(255,255,255,.07); --scrim:rgba(0,0,0,.55); --frame:#000; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Onest',-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.42;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,a.btn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;text-decoration:none;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input,textarea{font:inherit;color:var(--ink)}
+/* отклик сразу на нажатие, а не на отпускание */
+.tap{transition:transform .18s var(--ease),opacity .18s}
+.tap:active{transform:scale(.97);transition-duration:.06s}
+.tapc:active{transform:scale(.985);transition-duration:.06s}
+
+/* раскладка: телефон по центру, на десктопе — подсказки слева */
+.page{min-height:100%;display:grid;grid-template-columns:minmax(280px,430px) auto;gap:80px;justify-content:center;align-items:center;padding:24px}
+.side .eyebrow{font-size:12px;letter-spacing:.14em;font-weight:600;color:var(--muted);margin-bottom:20px}
+.side h1{font-size:54px;line-height:.98;letter-spacing:-.045em;margin:0 0 20px;font-weight:800}
+.side h1 em{font-style:normal;color:var(--brand)}
+.side p{color:var(--muted);margin:0 0 26px;max-width:38ch;font-size:16px}
+.guide{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.guide li{border-bottom:1px solid var(--line)}
+.guide button{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:14px 0;width:100%}
+.guide .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--soft);color:var(--muted)}
+.guide b{display:block;font-weight:700}
+.guide span.d{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.guide li.dn .n{background:var(--ink);color:var(--app)}
+.side .back2{color:var(--ink);text-decoration:none;display:inline-flex;margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;font-weight:600}
+.side .note{margin-top:16px;font-size:13px;color:var(--muted)}
+.device{position:relative;width:400px;height:min(860px,calc(100vh - 48px));border-radius:46px;background:var(--app);overflow:hidden;box-shadow:0 0 0 10px var(--frame),0 50px 100px -40px rgba(0,0,0,.45);isolation:isolate}
+@media (max-width:899px){.page{display:block;padding:0;height:100%}.side{display:none}.device{width:100%;height:100dvh;border-radius:0;box-shadow:none}}
+.app{position:absolute;inset:0;background:var(--app);overflow:hidden}
+
+/* стеклянные панели */
+.top{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 10px;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--matline)}
+@media (min-width:900px){.top{padding-top:22px}}
+.mark{width:30px;height:30px;flex:none}
+.alogo{display:inline-flex;flex-direction:column;align-items:center;justify-content:center}
+.alogo b{color:var(--brand);font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:27px;line-height:.78}
+.alogo i{display:block;width:21px;height:3.5px;background:var(--brand);margin-top:3px}
+.push .alogo{background:var(--card);border-radius:9px}
+.push .alogo b{font-size:22px}.push .alogo i{width:17px;height:3px}
+.brandtxt{flex:1;line-height:1.05}
+.brandtxt b{display:block;font-size:18px;font-weight:800;letter-spacing:-.03em}
+.brandtxt span{font-size:11.5px;color:var(--muted)}
+.demo{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.menubtn{text-decoration:none;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;background:var(--ink);color:var(--app)}
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--matline)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted);padding:4px 0;position:relative}
+.tab.on{color:var(--brand)}
+.tab .dot{position:absolute;top:2px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--app)}
+.views{position:absolute;inset:0}
+.scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:calc(env(safe-area-inset-top,0px) + 66px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}
+@media (min-width:900px){.scroll{padding-top:72px}}
+.pad{padding:0 16px}
+
+/* страницы поверх вкладок: въезжают справа */
+.pg{position:absolute;inset:0;z-index:30;background:var(--app);box-shadow:-20px 0 40px -30px rgba(0,0,0,.35)}
+.pg.enter{animation:pgin .46s var(--ease) both}
+.pg.leave{transform:translateX(100%);transition:transform .34s var(--ease)}
+@keyframes pgin{from{transform:translateX(100%)}to{transform:none}}
+.pg .scroll{padding-top:calc(env(safe-area-inset-top,0px) + 58px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 110px)}
+@media (min-width:900px){.pg .scroll{padding-top:64px}}
+.pghead{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 8px;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--matline)}
+@media (min-width:900px){.pghead{padding-top:18px}}
+.pghead .ttl{font-weight:700;font-size:16px;flex:1;text-align:center;margin-right:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.backbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--brand)}
+.pgfoot{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--matline);display:grid;gap:8px}
+.pgfoot .hint{text-align:center;font-size:12.5px;color:var(--muted)}
+
+/* типографика: чем крупнее, тем плотнее */
+.h1{font-size:34px;line-height:1.02;letter-spacing:-.04em;font-weight:800;margin:8px 0 6px}
+.h2{font-size:24px;line-height:1.08;letter-spacing:-.03em;font-weight:800;margin:0 0 6px}
+.h3{font-size:17px;line-height:1.2;letter-spacing:-.015em;font-weight:700;margin:0}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+.kicker{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.sec{margin:22px 0 10px;display:flex;align-items:baseline;justify-content:space-between}
+.sec .kicker{margin:0}
+.lnk{color:var(--brand);font-weight:600;font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+
+/* кнопки */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:16px;font-weight:700;font-size:16px;width:100%;text-align:center}
+.btn.p{background:var(--brand);color:#fff}
+.btn.s{background:var(--card);border:1px solid var(--line)}
+.btn.k{background:var(--ink);color:var(--app)}
+.btn.sm{height:40px;border-radius:12px;font-size:14px;width:auto;padding:0 14px}
+.btn.ghost{background:var(--brandsoft);color:var(--brandink)}
+
+/* карточки */
+.card{background:var(--card);border-radius:22px;padding:16px;border:1px solid var(--line)}
+.card+.card{margin-top:12px}
+.list{background:var(--card);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;width:100%}
+.row+.row{border-top:1px solid var(--line)}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600}
+.row .t span{display:block;font-size:13px;color:var(--muted)}
+.row .r{text-align:right;font-weight:700;white-space:nowrap}
+.row .r span{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--soft);flex:none;color:var(--ink2)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;flex:none}
+.av.sm{width:26px;height:26px;font-size:10.5px}
+.avs{display:flex}.avs .av{box-shadow:0 0 0 2px var(--card)}.avs .av+.av{margin-left:-8px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--soft);color:var(--ink2)}
+.badge.g{background:var(--greensoft);color:var(--green)}
+.badge.b{background:var(--brandsoft);color:var(--brandink)}
+.badge.a{background:var(--ambersoft);color:var(--amber)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 4px;margin:0 -16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:var(--app);border-color:var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:13px;padding:3px;gap:2px}
+.seg button{height:36px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);text-align:center}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .6s var(--ease)}
+.bar.g i{background:var(--green)}
+.tog{width:51px;height:31px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .28s var(--ease)}
+.tog.on{background:var(--green)}.tog.on::after{transform:translateX(20px)}
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.inp{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+textarea.inp{height:96px;padding:12px 14px;resize:none;line-height:1.4}
+.check{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff}
+.check.on{background:var(--brand);border-color:var(--brand)}
+
+/* лента мест */
+.place{background:var(--card);border-radius:24px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;display:block;width:100%}
+.hero{position:relative;height:188px;display:flex;align-items:flex-end;padding:16px;color:#fff;overflow:hidden}
+.hero .em{position:absolute;right:-8px;top:-14px;font-size:150px;line-height:1;opacity:.95;filter:drop-shadow(0 18px 30px rgba(0,0,0,.25));transform:rotate(-8deg)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.55))}
+.hero .cap{position:relative;z-index:1}
+.hero .cap span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:.85}
+.hero .cap b{display:block;font-size:26px;line-height:1.05;letter-spacing:-.03em;font-weight:800;margin-top:4px}
+.hero .tagtop{position:absolute;top:12px;left:12px;z-index:1;display:flex;gap:6px}
+.hero .tagtop .badge{background:rgba(255,255,255,.88);color:#111;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pbody{padding:14px 16px 16px}
+.meta{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:700}
+.star{color:#F5A524}
+.friendline{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--ink2)}
+.rev{margin-top:12px;padding:12px;border-radius:16px;background:var(--soft)}
+.rev .who{display:flex;align-items:center;gap:8px;font-size:13px}
+.rev .who b{font-weight:700}
+.rev p{margin:6px 0 0;font-size:14px}
+.paid{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--green)}
+.pacts{display:flex;gap:8px;margin-top:14px}
+.pacts .btn{flex:1}
+.nowbar{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--brandsoft);color:var(--brandink);margin-bottom:14px;width:100%}
+.nowbar b{display:block;color:var(--ink)}
+.nowbar span{font-size:13px}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(24,147,79,.5);animation:pulse 1.8s infinite;flex:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(24,147,79,0)}100%{box-shadow:0 0 0 0 rgba(24,147,79,0)}}
+
+/* карта */
+.map{position:relative;height:calc(100dvh - 250px);min-height:420px;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#E9E6DF}
+@media (min-width:900px){.map{height:560px}}
+.map svg.base{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.pin .bub{width:42px;height:42px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.25);border:2px solid #fff}
+.pin .bub span{transform:rotate(45deg);font-size:20px}
+.pin.mine .bub{border-color:var(--green)}
+.pin.on .bub{transform:rotate(-45deg) scale(1.18)}
+.mapcard{position:absolute;left:12px;right:12px;bottom:12px;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-radius:20px;padding:12px;display:flex;gap:12px;align-items:center;border:1px solid var(--matline);animation:up .4s var(--ease) both}
+.mapcard .sw{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:30px;flex:none}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+
+/* счёт */
+.billhero{border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.billhero .hero{height:140px}
+.total{font-size:44px;font-weight:800;letter-spacing:-.045em;line-height:1}
+.total small{font-size:26px;color:var(--muted);margin-left:4px}
+.items .it{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:14.5px}
+.items .it span{color:var(--muted)}
+.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tips button{height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:center;font-weight:700;line-height:1.1}
+.tips button span{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:3px}
+.tips button.on{background:var(--ink);color:var(--app);border-color:var(--ink)}
+.tips button.on span{color:inherit;opacity:.7}
+.method{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%}
+.method+.method{border-top:1px solid var(--line)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.radio.on{border:7px solid var(--ink)}
+.cardic{width:40px;height:28px;border-radius:6px;background:linear-gradient(135deg,#EF3124,#9E120B);flex:none;position:relative}
+.cardic::after{content:'А';position:absolute;left:5px;top:3px;color:#fff;font:900 13px Arial,sans-serif}
+.nm{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.nm b{color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.nm b i{font-style:normal;color:var(--brand)}
+.sbp{width:40px;height:28px;border-radius:6px;background:conic-gradient(#F59E0B,#EF4444,#8B5CF6,#3B82F6,#10B981,#F59E0B);flex:none}
+.done{display:grid;place-items:center;text-align:center;padding-top:20px}
+.done .ok{width:76px;height:76px;border-radius:50%;background:var(--greensoft);color:var(--green);display:grid;place-items:center;animation:pop .5s var(--ease) both}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.promo{border-radius:24px;background:linear-gradient(135deg,#EF3124,#B5160D);color:#fff;padding:18px;position:relative;overflow:hidden}
+.promo h3{font-size:22px;line-height:1.08;letter-spacing:-.03em;margin:8px 0 6px}
+.promo p{margin:0 0 14px;opacity:.85;font-size:14px}
+.promo .btn{background:#fff;color:var(--brandink)}
+.itemrow{padding:12px 14px}
+.itemrow+.itemrow{border-top:1px solid var(--line)}
+.itemrow .top2{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.who2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.who2 button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 3px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.who2 button .av{width:26px;height:26px;font-size:10.5px;opacity:.35}
+.who2 button.on{border-color:var(--ink);color:var(--ink)}
+.who2 button.on .av{opacity:1}
+.sharebox{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--soft);font-weight:600;font-size:14px}
+.sharebox span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* шторки и пуши */
+.scrim{position:absolute;inset:0;z-index:60;background:var(--scrim);opacity:0;transition:opacity .3s}
+.scrim.on{opacity:1}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:61;max-height:88%;display:flex;flex-direction:column;background:var(--app);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.2);will-change:transform}
+.grab{padding:8px 0 6px;touch-action:none;cursor:grab;flex:none}
+.grab i{display:block;width:38px;height:5px;border-radius:9px;background:var(--line);margin:0 auto}
+.sheet .sb{overflow-y:auto;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.sheet .sh{padding:2px 18px 10px;touch-action:none}
+.push{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;z-index:80;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:22px;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.18);border:1px solid var(--matline);touch-action:none;will-change:transform}
+@media (min-width:900px){.push{top:14px}}
+.push .mark{width:34px;height:34px}
+.push b{display:block;font-size:14px}
+.push span{font-size:13px;color:var(--ink2)}
+.push small{font-size:11px;color:var(--muted)}
+.toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:90;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--app);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;pointer-events:none;transition:opacity .25s,transform .35s var(--ease);white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.onb{position:absolute;inset:0;z-index:70;background:var(--app);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 26px) 22px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.onb .feat{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.onb .feat b{display:block}
+.onb .feat span{color:var(--muted);font-size:14px}
+.stars{display:flex;gap:6px}
+.stars button{font-size:34px;line-height:1;color:var(--line)}
+.stars button.on{color:#F5A524}
+.lock{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:var(--soft);color:var(--ink2);font-size:14px}
+.lock .ic{background:var(--card)}
+.steps{display:grid;gap:0}
+.step{display:flex;gap:12px;padding:12px 0}
+.step+.step{border-top:1px solid var(--line)}
+.step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:13px;font-weight:700;flex:none;color:var(--muted)}
+.step.ok .n{background:var(--green);color:#fff}
+.step.now .n{background:var(--brand);color:#fff}
+.step .t{flex:1}
+.step .t b{display:block}
+.step .t span{color:var(--muted);font-size:13.5px}
+.vote{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);margin-top:8px;background:var(--card);width:100%}
+.vote.on{border-color:var(--brand);background:var(--brandsoft)}
+.vote .t{flex:1;font-weight:600}
+.log{font-size:13.5px;color:var(--muted)}
+.log div{padding:6px 0;display:flex;gap:8px}
+.log div::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line);margin-top:7px;flex:none}
+.cash{font-size:64px;font-weight:800;letter-spacing:-.05em;line-height:.9;color:var(--brand)}
+.cash small{font-size:30px}
+.empty{color:var(--muted);text-align:center;padding:20px 10px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-transparency:reduce){.top,.tabbar,.pghead,.pgfoot,.push,.mapcard{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--app)}}
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="side" id="side"></aside>
+  <div class="device"><div class="app" id="app"></div></div>
+</div>
+<script>
+/* ===================== данные ===================== */
+const MARK = '<span class="mark alogo" aria-hidden="true"><b>А</b><i></i></span>';
+const sv = (p, s = 22, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC = {
+  places: sv('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  plans: sv('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  money: sv('<rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10.5h19"/><path d="M6.5 15h4"/>'),
+  me: sv('<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.4-3.8 4.4-5.5 8-5.5s6.6 1.7 8 5.5"/>'),
+  back: sv('<path d="M15 5l-7 7 7 7"/>', 24, 2.4),
+  chev: sv('<path d="M9 6l6 6-6 6"/>', 18),
+  check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16, 3),
+  checkL: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 38, 2.6),
+  lock: sv('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>', 20),
+  star: sv('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9z"/>', 18),
+  map: sv('<path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/>', 18),
+  list: sv('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', 18),
+  plus: sv('<path d="M12 5v14M5 12h14"/>', 20, 2.4),
+  split: sv('<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5M14 14.6c2.5-.4 4.6 1 5.5 4"/>', 20),
+  share: sv('<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>', 18),
+  bell: sv('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>', 18),
+  heart: sv('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>', 20),
+  gift: sv('<rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M3.5 13h17M12 9v11.5M12 9c-1.5-3.5-5.5-4-5.5-1.5S9.5 9 12 9c2.5 0 5.5-.5 5.5-1.5S13.5 5.5 12 9z"/>', 20),
+  ticket: sv('<path d="M3.5 8a2 2 0 0 0 0 4v4.5h17V12a2 2 0 0 1 0-4V4.5h-17z" transform="translate(0 1.5)"/><path d="M14 6v12" stroke-dasharray="2 2.5"/>', 20),
+  bed: sv('<path d="M3 18.5V7M3 14.5h18v4M21 14.5v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/>', 20),
+  wallet: sv('<path d="M4 7.5h14a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5h10"/><circle cx="16" cy="14" r="1.3"/>', 20),
+  shield: sv('<path d="M12 3.5l7.5 3v5.5c0 4.5-3.2 7.6-7.5 9-4.3-1.4-7.5-4.5-7.5-9V6.5z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/>', 18),
+  receipt: sv('<path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', 20),
+  clock: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 18),
+  link: sv('<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>', 18),
+  copy: sv('<rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>', 18),
+};
+const F = {
+  me:{n:'Вы', s:'Вы', c:'#5B47E0', app:true},
+  denis:{n:'Денис Осин', s:'ДО', c:'#2F6FDB', app:true},
+  alex:{n:'Алексей Гизов', s:'АГ', c:'#D97706', app:true},
+  olga:{n:'Ольга Яшенина', s:'ОЯ', c:'#C2417A', app:false},
+  masha:{n:'Маша Ветрова', s:'МВ', c:'#0F9D76', app:true},
+  katya:{n:'Катя Лис', s:'КЛ', c:'#9333EA', app:true},
+};
+const first = id => id === 'me' ? 'Вы' : F[id].n.split(' ')[0];
+const av = (id, cls = '') => `<span class="av ${cls}" style="background:${F[id].c}">${F[id].s}</span>`;
+const CATS = [['all','Все'],['rest','Рестораны'],['cafe','Кафе'],['bar','Бары'],['event','Концерты'],['walk','Прогулки'],['active','Активный отдых']];
+const PLACES = [
+  {id:'hach', name:'Хачапури и вино', cat:'rest', kind:'Грузинская кухня', area:'Петроградская', check:1800, rating:4.8, n:212, em:'🫓', g:'linear-gradient(140deg,#4a1d14,#b4532a)', verified:true, friends:['masha','denis'], x:34, y:24, tagline:'Аджарули из дровяной печи и домашнее саперави'},
+  {id:'semi', name:'Семифредо', cat:'rest', kind:'Итальянская кухня', area:'Рубинштейна', check:2600, rating:4.9, n:154, em:'🍝', g:'linear-gradient(140deg,#1d3b2a,#4d8a5a)', verified:true, promo:true, friends:['denis'], x:58, y:58, tagline:'Паста ручной работы и лучшее тирамису в центре'},
+  {id:'zerno', name:'Кофейня «Зерно»', cat:'cafe', kind:'Кофейня', area:'Невский', check:450, rating:4.7, n:389, em:'☕', g:'linear-gradient(140deg,#2e2018,#8b5a3c)', verified:true, friends:['katya','alex'], x:50, y:46, tagline:'Альтернатива и круассаны до 23:00'},
+  {id:'iono', name:'Ионотека', cat:'event', kind:'Концертный клуб', area:'Лиговский', check:1200, rating:4.7, n:301, em:'🎸', g:'linear-gradient(140deg,#1b1640,#5a3fb0)', verified:true, friends:['alex'], x:66, y:66, tagline:'Сб, 30 ноября · инди-вечер, вход 900 ₽'},
+  {id:'brus', name:'Брусника', cat:'bar', kind:'Бар', area:'Литейный', check:1400, rating:4.6, n:98, em:'🍸', g:'linear-gradient(140deg,#3a0f22,#a3324f)', verified:false, friends:[], x:62, y:40, tagline:'Настойки на северных ягодах и живой джаз по четвергам'},
+  {id:'pysh', name:'Пышечная на Конюшенной', cat:'cafe', kind:'Кафе', area:'Центр', check:300, rating:4.8, n:1204, em:'🍩', g:'linear-gradient(140deg,#5a3a12,#d39b3a)', verified:true, friends:['masha','olga','katya'], x:45, y:37, tagline:'Те самые пышки с сахарной пудрой и кофе с молоком'},
+  {id:'goll', name:'Новая Голландия', cat:'walk', kind:'Парк и галереи', area:'Адмиралтейский', check:0, rating:4.9, n:870, em:'🌿', g:'linear-gradient(140deg,#123a33,#2f8f7a)', verified:true, friends:['olga'], x:30, y:56, tagline:'Каток, ярмарка и маленькие ресторанчики на острове'},
+  {id:'tigr', name:'Скалодром «Тигр»', cat:'active', kind:'Скалодром', area:'Выборгская', check:900, rating:4.7, n:143, em:'🧗', g:'linear-gradient(140deg,#2a2a2a,#6b6b63)', verified:true, friends:['denis','alex'], x:48, y:14, tagline:'Болдеринг для новичков, инструктор включён'},
+];
+const P = id => PLACES.find(p => p.id === id);
+const REV0 = {
+  hach:[{who:'masha', st:5, t:'Аджарули огромный, берите один на двоих. Саперави домашнее — очень советую.', d:'3 дня назад'},{who:'Ирина К.', st:5, t:'Хинкали сочные, персонал приятный. Вечером лучше бронировать.', d:'неделю назад'},{who:'denis', st:4, t:'Вкусно, но в пятницу шумно. Пхали — топ.', d:'2 недели назад'}],
+  semi:[{who:'denis', st:5, t:'После сквоша заехали, как обычно. Карбонара без сливок — как надо.', d:'вчера'},{who:'Олег П.', st:5, t:'Тирамису тут лучшее в городе, без преувеличений.', d:'5 дней назад'}],
+  zerno:[{who:'katya', st:5, t:'Фильтр на эфиопии и тишина по утрам. Мой второй офис.', d:'2 дня назад'},{who:'alex', st:4, t:'Круассаны свежие, но к вечеру разбирают.', d:'неделю назад'}],
+  iono:[{who:'alex', st:5, t:'Звук отличный, бар недорогой. На инди-вечер приходите к открытию.', d:'4 дня назад'}],
+  brus:[{who:'Глеб С.', st:5, t:'Брусничная настойка и джаз — идеальный четверг.', d:'3 дня назад'}],
+  pysh:[{who:'masha', st:5, t:'Классика. Очередь идёт быстро, пышки горячие.', d:'вчера'},{who:'olga', st:5, t:'Вожу сюда всех гостей города.', d:'неделю назад'}],
+  goll:[{who:'olga', st:5, t:'Зимой каток, летом лежаки. Глинтвейн у ярмарки — 10/10.', d:'5 дней назад'}],
+  tigr:[{who:'denis', st:5, t:'Были с Лёшей впервые — инструктор всё показал за 15 минут.', d:'2 недели назад'}],
+};
+const BILL_ITEMS = [
+  {id:'b1', n:'Хачапури по-аджарски', q:2, p:1380, who:['me','denis']},
+  {id:'b2', n:'Хинкали с говядиной', q:8, p:1520, who:['me','denis','alex','olga']},
+  {id:'b3', n:'Пхали ассорти', q:1, p:520, who:['alex','olga']},
+  {id:'b4', n:'Шашлык из баранины', q:2, p:2380, who:['me','alex']},
+  {id:'b5', n:'Салат с грецким орехом', q:2, p:1100, who:['denis','olga']},
+  {id:'b6', n:'Саперави, бутылка', q:2, p:4600, who:['me','denis','alex','olga']},
+  {id:'b7', n:'Лимонад тархун', q:2, p:560, who:['denis','olga']},
+  {id:'b8', n:'Чурчхела', q:1, p:540, who:['me']},
+];
+const BILL_SUM = BILL_ITEMS.reduce((s, i) => s + i.p, 0);
+
+/* ===================== состояние ===================== */
+let S;
+function fresh(){
+  return {
+    tab:'places', view:'feed', cat:'all', mapSel:null, money:'bills',
+    stack:[], sheet:null, sd:{},
+    onb:true,
+    paidPlaces:new Set(['zerno']), myRev:{}, revVis:'friends',
+    bill:{status:'open', tip:10, forAll:true, method:'card', people:['me','denis','alex','olga'], mode:'items', who:Object.fromEntries(BILL_ITEMS.map(i => [i.id, i.who.slice()])), sums:{}, tipProp:true, ret:{}, reminded:{}},
+    owed:[{id:'d1', who:'denis', a:3000, why:'До зарплаты', due:'1 декабря', rem:'Напомним 30 ноября'}],
+    owe:[{id:'d2', who:'masha', a:1500, why:'Такси после концерта', due:'5 декабря'}],
+    funds:[
+      {id:'kat', title:'Подарок Кате на день рождения', org:'masha', goal:10000, got:6500, pub:false, em:'🎁', members:['masha','denis','alex'], mine:0},
+      {id:'dog', title:'Лечение Шарика', org:'Приют «Кошечки и собачки»', goal:80000, got:48300, pub:true, em:'🐕', donors:86, mine:0},
+    ],
+    plans:[
+      {id:'kzn', type:'trip', title:'Казань на выходные', when:'5–7 декабря', people:['me','masha','denis','katya'], paid:{masha:true, denis:true, katya:true}, share:11500},
+      {id:'jazz', type:'event', title:'Джаз в субботу', when:'Сб, 22 ноября', place:'iono', people:['me','alex','olga','denis'], done:true},
+    ],
+    draft:null, log:[],
+  };
+}
+S = fresh();
+try { if (localStorage.getItem('yasen.mvp.onb') === '1') S.onb = false; } catch(e){}
+
+/* ===================== утилиты ===================== */
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ₽';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const page = () => S.stack[S.stack.length - 1] || null;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let toastT;
+function toast(t){
+  const el = document.getElementById('toast'); if (!el) return;
+  el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200);
+}
+function tipAmt(){ return Math.round(BILL_SUM * S.bill.tip / 100); }
+function billTotal(){ return BILL_SUM + tipAmt(); }
+function revs(pid){ return [...(S.myRev[pid] ? [{who:'me', st:S.myRev[pid].st, t:S.myRev[pid].t, d:'только что', mine:true}] : []), ...REV0[pid]]; }
+function whoName(w){ return F[w] ? F[w].n : w; }
+function isFriend(w){ return !!F[w] && w !== 'me'; }
+
+/* доли при делении счёта */
+function shares(){
+  const b = S.bill, ppl = b.people, total = billTotal(), res = Object.fromEntries(ppl.map(p => [p, 0]));
+  if (b.mode === 'equal'){ ppl.forEach(p => res[p] = total / ppl.length); }
+  else if (b.mode === 'sums'){ ppl.forEach(p => res[p] = +(b.sums[p] ?? Math.round(total / ppl.length)) || 0); }
+  else {
+    const base = Object.fromEntries(ppl.map(p => [p, 0]));
+    BILL_ITEMS.forEach(it => { const w = b.who[it.id].filter(p => ppl.includes(p)); const ws = w.length ? w : ppl; ws.forEach(p => base[p] += it.p / ws.length); });
+    const tip = tipAmt();
+    ppl.forEach(p => res[p] = base[p] + (b.tipProp ? tip * base[p] / BILL_SUM : tip / ppl.length));
+  }
+  return res;
+}
+
+/* ===================== пружина (как в iOS) ===================== */
+function spring(from, to, {damping = 1, response = .4, v = 0} = {}, onStep, onDone){
+  if (reduceMotion){ onStep(to); onDone && onDone(); return () => {}; }
+  const k = Math.pow(2 * Math.PI / response, 2), c = damping * 2 * Math.sqrt(k);
+  let x = from, vel = v, last = performance.now(), raf, stopped = false;
+  const tick = now => {
+    if (stopped) return;
+    const dt = Math.min(.032, (now - last) / 1000); last = now;
+    const a = -k * (x - to) - c * vel; vel += a * dt; x += vel * dt;
+    if (Math.abs(x - to) < .3 && Math.abs(vel) < 4){ onStep(to); onDone && onDone(); return; }
+    onStep(x); raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => { stopped = true; cancelAnimationFrame(raf); };
+}
+
+/* ===================== экраны вкладок ===================== */
+function scrPlaces(){
+  const list = PLACES.filter(p => S.cat === 'all' || p.cat === S.cat);
+  const now = S.bill.status === 'open' ? `<button class="nowbar tap" data-a="go" data-x="pay"><span class="pulse"></span><span style="flex:1"><b>Вы сейчас в «Хачапури и вино»</b><span>Стол 7 · счёт ${fmt(BILL_SUM)} · можно оплатить здесь</span></span>${IC.chev}</button>` : '';
+  const head = `<div class="pad"><div class="kicker" style="margin-top:6px">Санкт-Петербург</div><h1 class="h1">Куда сходить</h1>
+    <p class="sub">Места, где были друзья. Отзывы оставляют только гости, которые оплатили счёт.</p>
+    ${now}
+    <div class="seg" style="margin-bottom:12px"><button class="${S.view === 'feed' ? 'on' : ''}" data-a="view" data-x="feed">Лента</button><button class="${S.view === 'map' ? 'on' : ''}" data-a="view" data-x="map">Карта</button></div>
+    <div class="chips">${CATS.map(([k, t]) => `<button class="chip tap ${S.cat === k ? 'on' : ''}" data-a="cat" data-x="${k}">${t}</button>`).join('')}</div></div>`;
+  if (S.view === 'map') return head + `<div class="pad" style="margin-top:12px">${mapHTML(list)}</div>`;
+  return head + `<div class="pad" style="margin-top:14px">${list.map(placeCard).join('') || '<div class="empty">Здесь пока пусто</div>'}</div>`;
+}
+function placeCard(p){
+  const fr = p.friends.length ? `<div class="friendline"><span class="avs">${p.friends.slice(0, 3).map(f => av(f, 'sm')).join('')}</span>${p.friends.length === 1 ? `${first(p.friends[0])} ${F[p.friends[0]].n.endsWith('а') ? 'была' : 'был'} здесь` : `${first(p.friends[0])} и ещё ${p.friends.length - 1} ${p.friends.length - 1 === 1 ? 'друг' : 'друга'} были здесь`}</div>` : '';
+  const r = revs(p.id).find(r => isFriend(r.who) || r.who === 'me') || revs(p.id)[0];
+  return `<div class="place">
+    <button class="tapc" data-a="open" data-x="${p.id}" style="display:block;width:100%">
+    <div class="hero" style="background:${p.g}"><span class="em">${p.em}</span>
+      <div class="tagtop">${p.promo ? '<span class="badge">Реклама</span>' : ''}${p.verified ? `<span class="badge">${IC.shield}Проверенное</span>` : ''}</div>
+      <div class="cap"><span>${esc(p.kind)} · ${esc(p.area)}</span><b>${esc(p.name)}</b></div></div>
+    <div class="pbody" style="padding-bottom:0">
+      <div class="meta"><span class="star">★</span><b>${p.rating}</b><span>· ${p.n + (S.myRev[p.id] ? 1 : 0)} отзывов гостей с оплатой</span><span>· ${p.check ? 'чек ~' + fmt(p.check) : 'бесплатно'}</span></div>
+      ${fr}
+      <div class="rev"><div class="who">${F[r.who] ? av(r.who, 'sm') : ''}<b>${esc(whoName(r.who))}</b><span class="paid">${IC.check}Гость оплатил</span></div><p>${esc(r.t)}</p></div>
+    </div></button>
+    <div class="pbody" style="padding-top:12px"><div class="pacts" style="margin-top:0"><button class="btn s sm tap" data-a="planWith" data-x="${p.id}">${IC.split}Позвать друзей</button><button class="btn ghost sm tap" data-a="open" data-x="${p.id}">Подробнее</button></div></div>
+  </div>`;
+}
+function mapHTML(list){
+  const sel = S.mapSel && list.find(p => p.id === S.mapSel);
+  const pins = list.map(p => `<button class="pin tap ${S.paidPlaces.has(p.id) ? 'mine' : ''} ${S.mapSel === p.id ? 'on' : ''}" style="left:${p.x}%;top:${p.y + 8}%" data-a="pin" data-x="${p.id}" aria-label="${esc(p.name)}"><span class="bub" style="background:${p.g}"><span>${p.em}</span></span></button>`).join('');
+  return `<div class="map">
+    <svg class="base" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="100" height="100" fill="var(--soft)"/>
+      <path d="M-5 38 C 20 30, 30 48, 52 42 S 85 30, 105 36 L105 48 C 85 42, 70 54, 52 54 S 18 44, -5 50Z" fill="#B9D3E6" opacity=".9"/>
+      <path d="M38 48 C 36 60, 30 72, 24 105 L 31 105 C 36 76, 42 62, 44 50Z" fill="#B9D3E6" opacity=".9"/>
+      <g stroke="var(--card)" stroke-width="1.6" fill="none" opacity=".95"><path d="M0 70 L100 64"/><path d="M0 84 L100 80"/><path d="M56 0 L60 100"/><path d="M72 0 L78 100"/><path d="M18 0 L14 40"/><path d="M0 18 L100 22"/><path d="M45 56 L100 100"/></g>
+      <rect x="22" y="58" width="12" height="9" rx="2" fill="#CFE3C8"/><rect x="66" y="8" width="16" height="10" rx="2" fill="#CFE3C8"/>
+    </svg>
+    ${pins}
+    ${sel ? `<button class="mapcard tap" data-a="open" data-x="${sel.id}"><span class="sw" style="background:${sel.g}">${sel.em}</span><span style="flex:1;min-width:0"><b style="display:block">${esc(sel.name)}</b><span style="font-size:13px;color:var(--muted)">${esc(sel.kind)} · ★ ${sel.rating}${sel.friends.length ? ' · друзья были здесь' : ''}</span></span>${IC.chev}</button>`
+      : `<div class="mapcard" style="justify-content:center;font-size:13.5px;color:var(--ink2)">Зелёная обводка — места, где вы платили через Ясень</div>`}
+  </div>`;
+}
+
+function scrPlans(){
+  const items = S.plans.map((p, i) => {
+    const pl = p.place ? P(p.place) : null;
+    const st = p.done ? '<span class="badge g">Прошёл</span>' : p.type === 'trip' ? `<span class="badge b">${Object.keys(p.paid).length + (p.paid.me ? 0 : 0)} из ${p.people.length} скинулись</span>` : p.booked ? '<span class="badge g">Стол забронирован</span>' : '<span class="badge a">Голосуем за время</span>';
+    return `<button class="row tap" data-a="plan" data-x="${p.id}"><span class="ic" style="${pl ? `background:${pl.g};color:#fff;font-size:20px` : ''}">${pl ? pl.em : p.type === 'trip' ? IC.ticket : IC.plans}</span><span class="t"><b>${esc(p.title)}</b><span>${esc(p.when)} · ${p.people.length} человек</span><span style="margin-top:4px">${st}</span></span>${IC.chev}</button>`;
+  }).join('');
+  return `<div class="pad"><div class="kicker" style="margin-top:6px">Вместе</div><h1 class="h1">Планы</h1>
+    <p class="sub">Соберите встречу и организуйте её в одном месте: место, время, бронь и кто сколько скинулся.</p>
+    <button class="btn p tap" data-a="newPlan">${IC.plus}Новый план</button>
+    <div class="sec"><span class="kicker">Ваши общие планы</span></div>
+    <div class="list">${items}</div>
+    <div class="sec"><span class="kicker">Идеи от друзей</span></div>
+    <div class="card"><div style="display:flex;gap:12px;align-items:center">${av('alex')}<div style="flex:1"><b>Алексей</b> собирает команду на «Что? Где? Когда?» в «Бруснике»<div style="font-size:13px;color:var(--muted)">Чт, 4 декабря · 19:30 · нужно ещё 2 человека</div></div></div>
+      <button class="btn s sm tap" style="margin-top:12px;width:100%" data-a="joinAlex">${S.sd.joinedAlex ? '✓ Вы в команде' : 'Присоединиться'}</button></div>
+  </div>`;
+}
+
+function scrMoney(){
+  const seg = `<div class="seg" style="margin-bottom:16px">${[['bills','Счета'],['debts','Долги'],['funds','Сборы']].map(([k, t]) => `<button class="${S.money === k ? 'on' : ''}" data-a="money" data-x="${k}">${t}</button>`).join('')}</div>`;
+  let body = '';
+  if (S.money === 'bills'){
+    const b = S.bill, sh = shares();
+    const cur = b.status === 'open'
+      ? `<div class="billhero"><div class="hero" style="background:${P('hach').g};height:120px"><span class="em" style="font-size:110px">🫓</span><div class="tagtop"><span class="badge"><span class="pulse"></span>Вы здесь</span></div><div class="cap"><span>Стол 7 · ужин на четверых</span><b>Хачапури и вино</b></div></div>
+         <div class="pbody"><div class="kicker">Ваш счёт</div><div class="total num" style="margin:6px 0 12px">${(BILL_SUM).toLocaleString('ru-RU')}<small>₽</small></div><button class="btn p tap" data-a="go" data-x="pay">Оплатить счёт</button></div></div>`
+      : b.status === 'sent'
+        ? `<button class="card tapc" style="display:block;width:100%" data-a="go" data-x="status"><div style="display:flex;justify-content:space-between;align-items:center"><span class="kicker">Возвращают доли</span>${IC.chev}</div>
+            <div class="h3" style="margin:6px 0 10px">Ужин в «Хачапури и вино»</div>
+            <div class="bar g"><i style="width:${retPct()}%"></i></div>
+            <div class="meta" style="margin-top:8px"><b>${fmt(retSum())}</b><span>из ${fmt(owedSum())} вернули</span></div></button>`
+        : `<button class="card tapc" style="display:block;width:100%" data-a="go" data-x="paid"><span class="kicker">Оплачено</span><div class="h3" style="margin:6px 0">Хачапури и вино · ${fmt(billTotal())}</div><span class="lnk">Разделить с друзьями ›</span></button>`;
+    body = cur + `<div class="sec"><span class="kicker">Недавно</span></div>
+      <div class="list">
+        <div class="row"><span class="ic">☕</span><span class="t"><b>Кофейня «Зерно»</b><span>Вчера · 09:32</span></span><span class="r num">−450 ₽</span></div>
+        <div class="row"><span class="ic">${IC.ticket}</span><span class="t"><b>Джаз в субботу</b><span>22 ноября · билеты поделены на 4</span></span><span class="r num">−900 ₽<span>все вернули</span></span></div>
+      </div>
+      <p class="sub" style="margin-top:12px;font-size:13px">Суммы видите только вы. Друзьям видны только места и отзывы.</p>`;
+  } else if (S.money === 'debts'){
+    body = `<div class="kicker" style="margin-bottom:8px">Мне должны</div>
+      <div class="list">${S.owed.map(d => `<div class="row">${av(d.who)}<span class="t"><b>${esc(F[d.who].n)}</b><span>${esc(d.why)} · до ${esc(d.due)}</span><span style="color:var(--brand);font-weight:600">${IC.bell} ${esc(d.rem)}</span></span><span class="r num">${fmt(d.a)}<span><button class="lnk" data-a="remind" data-x="${d.id}">Напомнить</button></span></span></div>`).join('') || '<div class="empty">Никто не должен</div>'}</div>
+      <div class="sec"><span class="kicker">Я должен</span></div>
+      <div class="list">${S.owe.map(d => `<div class="row">${av(d.who)}<span class="t"><b>${esc(F[d.who].n)}</b><span>${esc(d.why)} · до ${esc(d.due)}</span></span><span class="r num">${fmt(d.a)}<span><button class="lnk" data-a="repay" data-x="${d.id}">Вернуть</button></span></span></div>`).join('') || '<div class="empty">Вы никому не должны 🎉</div>'}</div>
+      <button class="btn s tap" style="margin-top:16px" data-a="lend">${IC.wallet}Одолжить другу</button>
+      <p class="sub" style="margin-top:10px;font-size:13px">Без процентов. Напоминание придёт за день до срока, вам не нужно писать самому.</p>`;
+  } else {
+    const fr = S.funds.filter(f => !f.pub), pub = S.funds.filter(f => f.pub);
+    const fcard = f => `<button class="card tapc" style="display:block;width:100%;text-align:left" data-a="fund" data-x="${f.id}">
+      <div style="display:flex;gap:12px;align-items:center"><span class="ic" style="font-size:22px">${f.em}</span><span style="flex:1;min-width:0"><b style="display:block">${esc(f.title)}</b><span style="font-size:13px;color:var(--muted)">${F[f.org] ? 'Собирает ' + esc(first(f.org)) : esc(f.org)}</span></span>${f.pub ? `<span class="badge g">${IC.shield}Проверен</span>` : ''}</div>
+      <div class="bar" style="margin-top:12px"><i style="width:${Math.min(100, f.got / f.goal * 100)}%"></i></div>
+      <div class="meta" style="margin-top:8px"><b class="num">${fmt(f.got)}</b><span>из ${fmt(f.goal)}</span>${f.mine ? `<span class="badge b" style="margin-left:auto">Вы: ${fmt(f.mine)}</span>` : ''}</div></button>`;
+    body = `<div class="kicker" style="margin-bottom:8px">Сборы друзей</div>${fr.map(fcard).join('')}
+      <div class="sec"><span class="kicker">Публичные сборы</span></div>${pub.map(fcard).join('')}
+      <button class="btn s tap" style="margin-top:16px" data-a="newFund">${IC.plus}Создать сбор</button>`;
+  }
+  return `<div class="pad"><div class="kicker" style="margin-top:6px">Деньги с друзьями</div><h1 class="h1">Расчёты</h1><p class="sub">Один заплатил — остальные вернули. Долги и сборы тоже здесь.</p>${seg}${body}</div>`;
+}
+
+function scrMe(){
+  const nrev = Object.keys(S.myRev).length;
+  return `<div class="pad">
+    <div style="display:flex;gap:14px;align-items:center;margin:8px 0 18px"><span class="av" style="width:64px;height:64px;font-size:22px;background:var(--brandsoft);color:var(--brand)">Вы</span><div><div class="h2" style="margin:0">Вы</div><div style="color:var(--muted)">Концерты. Поездки. Люди.</div></div></div>
+    <div class="card"><div class="h3" style="margin-bottom:10px">Мои места</div>
+      <div style="display:flex;gap:10px">${[...S.paidPlaces].map(id => `<button class="tap" data-a="open" data-x="${id}" style="flex:1;border-radius:16px;padding:12px;background:${P(id).g};color:#fff;text-align:left"><span style="font-size:26px">${P(id).em}</span><b style="display:block;font-size:14px;margin-top:6px">${esc(P(id).name)}</b><span style="font-size:12px;opacity:.85">${S.myRev[id] ? 'Ваш отзыв ★' + S.myRev[id].st : 'Можно оставить отзыв'}</span></button>`).join('')}</div>
+      <p class="sub" style="margin:10px 0 0;font-size:13px">Сюда попадают места, где вы оплатили счёт. Только про них можно оставить отзыв. Отзывов: ${nrev}.</p></div>
+    <div class="sec"><span class="kicker">Ваши общие планы</span></div>
+    <div class="list">${S.plans.map((p, i) => `<button class="row tap" data-a="plan" data-x="${p.id}"><span class="num" style="font-weight:800;color:var(--muted);width:24px">0${i + 1}</span><span class="t"><b>${esc(p.title)}</b><span>${p.people.length} человек · ${esc(p.when)}</span></span>${IC.chev}</button>`).join('')}</div>
+    <div class="sec"><span class="kicker">Сервисы Альфы внутри</span></div>
+    <div class="list">${[['НетМонет','Оплата счёта и чаевые'],['Туту','Билеты для совместных поездок'],['Альфа Тревел','Бронь отелей'],['Альфа Бизнес','Проверенные заведения в ленте']].map(([t, d]) => `<div class="row"><span class="ic" style="color:var(--brand);font-weight:900;font-family:Arial">А</span><span class="t"><b>${t}</b><span>${d}</span></span></div>`).join('')}</div>
+    <div class="sec"><span class="kicker">Приватность</span></div>
+    <div class="list"><button class="row tap" data-a="revVis"><span class="t"><b>Мои отзывы видят</b><span>${S.revVis === 'friends' ? 'Только друзья' : 'Все пользователи'}</span></span><span class="tog ${S.revVis === 'all' ? 'on' : ''}"></span></button>
+      <div class="row"><span class="t"><b>Суммы покупок</b><span>Никому не показываем — ни в отзывах, ни в ленте</span></span>${IC.lock}</div></div>
+    <div class="sec"><span class="kicker">Ваш круг</span></div>
+    <div class="list">${['denis','alex','olga','masha','katya'].map(f => `<div class="row">${av(f)}<span class="t"><b>${F[f].n}</b><span>${F[f].app ? 'В Покупках' : 'Без приложения · платит по ссылке'}</span></span></div>`).join('')}</div>
+    <button class="btn s tap" style="margin-top:18px" data-a="reset">Начать демо заново</button>
+    <p class="sub" style="margin-top:10px;font-size:12.5px;text-align:center">Демонстрация. Деньги не списываются, все данные выдуманы.</p>
+  </div>`;
+}
+
+/* ===================== страницы ===================== */
+function pgPlace(id){
+  const p = P(id), can = S.paidPlaces.has(id), mine = S.myRev[id];
+  const rv = revs(id), fr = rv.filter(r => isFriend(r.who) || r.mine), other = rv.filter(r => !(isFriend(r.who) || r.mine));
+  const rcard = r => `<div class="rev" style="background:var(--card);border:1px solid var(--line)"><div class="who">${F[r.who] ? av(r.who, 'sm') : `<span class="av sm" style="background:#999">${esc(r.who[0])}</span>`}<b>${r.mine ? 'Ваш отзыв' : esc(whoName(r.who))}</b><span class="star" style="font-size:12px">${'★'.repeat(r.st)}</span><span style="margin-left:auto;color:var(--muted);font-size:12px">${esc(r.d)}</span></div><p>${esc(r.t)}</p><div class="paid" style="margin-top:6px">${IC.check}Гость оплатил счёт здесь через Ясень</div></div>`;
+  const cta = mine ? '' : can
+    ? `<div class="card" style="background:var(--greensoft);border-color:transparent"><div style="display:flex;gap:12px;align-items:center"><span class="ic" style="background:var(--card);color:var(--green)">${IC.check}</span><div style="flex:1"><b>Вы оплатили здесь счёт</b><div style="font-size:13.5px;color:var(--ink2)">Поэтому можете оставить отзыв — он получит отметку «Гость оплатил».</div></div></div><button class="btn k tap" style="margin-top:12px" data-a="review" data-x="${id}">Оставить отзыв</button></div>`
+    : `<div class="lock"><span class="ic">${IC.lock}</span><div><b style="display:block;color:var(--ink)">Отзыв — только после оплаты</b>Оставить отзыв может гость, который оплатил счёт здесь через Покупки. Так в ленте нет накруток и рекламы под видом отзывов.</div></div>`;
+  return {title:p.name, body:`
+    <div class="hero" style="background:${p.g};height:240px;margin-top:-6px"><span class="em" style="font-size:190px">${p.em}</span><div class="tagtop">${p.promo ? '<span class="badge">Реклама</span>' : ''}${p.verified ? `<span class="badge">${IC.shield}Проверенное заведение</span>` : ''}</div><div class="cap"><span>${esc(p.kind)} · ${esc(p.area)}</span><b style="font-size:32px">${esc(p.name)}</b></div></div>
+    <div class="pad" style="margin-top:14px">
+      <p style="margin:0 0 10px;font-size:16px">${esc(p.tagline)}</p>
+      <div class="meta"><span class="star">★</span><b>${p.rating}</b><span>· ${p.n + (mine ? 1 : 0)} отзывов от гостей с оплатой</span><span>· ${p.check ? 'средний чек ' + fmt(p.check) : 'вход свободный'}</span></div>
+      ${p.verified ? `<p class="sub" style="margin:8px 0 0;font-size:13px">«Проверенное» — заведение зарегистрировано в Альфа Бизнесе и принимает оплату через НетМонет.</p>` : ''}
+      <div class="pacts"><button class="btn p tap" data-a="planWith" data-x="${id}">${IC.split}Собрать друзей</button><button class="btn s tap" data-a="book" data-x="${id}">Забронировать</button></div>
+      <div style="margin-top:16px">${cta}</div>
+      ${fr.length ? `<div class="sec"><span class="kicker">Друзья были здесь</span></div>${fr.map(rcard).join('<div style="height:10px"></div>')}` : ''}
+      <div class="sec"><span class="kicker">Отзывы гостей</span><span style="font-size:12.5px;color:var(--muted)">только с оплатой</span></div>
+      ${other.map(rcard).join('<div style="height:10px"></div>')}
+    </div>`};
+}
+function pgReview(id){
+  const p = P(id), d = S.sd;
+  return {title:'Отзыв', body:`<div class="pad">
+    <div style="display:flex;gap:12px;align-items:center;margin:6px 0 16px"><span class="ic" style="background:${p.g};font-size:22px">${p.em}</span><div><b>${esc(p.name)}</b><div class="paid">${IC.check}Вы оплатили счёт здесь</div></div></div>
+    <h2 class="h2">Как вам?</h2>
+    <div class="stars" style="margin:12px 0 18px">${[1,2,3,4,5].map(n => `<button class="tap ${n <= (d.st || 0) ? 'on' : ''}" data-a="st" data-x="${n}" aria-label="${n} из 5">★</button>`).join('')}</div>
+    <div class="chips" style="margin-bottom:14px">${['Вкусно','Уютно','Быстро','Для компании','Дороговато'].map(t => `<button class="chip tap ${(d.tags || []).includes(t) ? 'on' : ''}" data-a="rtag" data-x="${t}">${t}</button>`).join('')}</div>
+    <label class="field"><span>Пара слов для друзей</span><textarea class="inp" id="rtext" placeholder="Что заказать, когда лучше прийти…">${esc(d.t || '')}</textarea></label>
+    <div class="list"><button class="row tap" data-a="revVis"><span class="t"><b>Кто увидит</b><span>${S.revVis === 'friends' ? 'Только друзья' : 'Все пользователи Покупок'}</span></span><span class="tog ${S.revVis === 'all' ? 'on' : ''}"></span></button>
+      <div class="row"><span class="t"><b>Сумму счёта не показываем</b><span>В отзыве будет только отметка «Гость оплатил»</span></span>${IC.lock}</div></div>
+  </div>`, foot:`<button class="btn p tap" data-a="sendRev" data-x="${id}" ${d.st ? '' : 'disabled'}>Опубликовать отзыв</button>`};
+}
+function pgPay(){
+  const b = S.bill;
+  return {title:'Оплата счёта', body:`<div class="pad"><div class="nm">Оплата через <b>нетм<i>♥</i>нет</b><span style="margin-left:auto">pay.netmonet.co</span></div>
+    <div class="billhero" style="margin-top:4px"><div class="hero" style="background:${P('hach').g};height:120px"><span class="em" style="font-size:110px">🫓</span><div class="cap"><span>Стол 7 · сегодня, 21:35</span><b>Хачапури и вино</b></div></div>
+      <div class="pbody"><div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)"><span>СЧЁТ № 00812</span><span>4 гостя</span></div>
+      <div class="total num" style="margin:10px 0 12px">${BILL_SUM.toLocaleString('ru-RU')}<small>₽</small></div>
+      <div class="items">${BILL_ITEMS.map(i => `<div class="it"><span>${esc(i.n)}${i.q > 1 ? ' × ' + i.q : ''}</span><b class="num">${fmt(i.p)}</b></div>`).join('')}</div></div></div>
+    <div class="sec"><span class="kicker">Чаевые команде</span></div>
+    <div class="tips">${[0,5,10,15].map(t => `<button class="tap ${b.tip === t ? 'on' : ''}" data-a="tip" data-x="${t}">${t ? t + '%' : '0'}<span>${t ? fmt(BILL_SUM * t / 100) : 'без чаевых'}</span></button>`).join('')}</div>
+    <div class="card" style="margin-top:14px;display:flex;gap:12px;align-items:center;cursor:pointer" tabindex="0" role="switch" data-a="forAll"><div style="flex:1"><b>Плачу за всех</b><div style="font-size:13.5px;color:var(--muted)">Покупки соберут доли: друзья отметят, что ели, и вернут вам деньги</div></div><span class="tog ${b.forAll ? 'on' : ''}"></span></div>
+    <div class="sec"><span class="kicker">Способ оплаты</span></div>
+    <div class="list"><button class="method tap" data-a="method" data-x="card"><span class="cardic"></span><span class="t" style="flex:1"><b>Альфа-Карта ·· 4417</b><span style="display:block;font-size:12.5px;color:var(--muted)">Основная карта</span></span><span class="radio ${b.method === 'card' ? 'on' : ''}"></span></button>
+      <button class="method tap" data-a="method" data-x="sbp"><span class="sbp"></span><span class="t" style="flex:1"><b>СБП</b><span style="display:block;font-size:12.5px;color:var(--muted)">Из любого банка</span></span><span class="radio ${b.method === 'sbp' ? 'on' : ''}"></span></button></div>
+  </div>`, foot:`<button class="btn k tap" data-a="pay" ${S.sd.paying ? 'disabled' : ''}>${S.sd.paying ? 'Оплачиваем…' : 'Оплатить ' + fmt(billTotal())}</button><div class="hint">${IC.lock} Демо-оплата · деньги не списываются</div>`};
+}
+function pgPaid(){
+  return {title:'Готово', body:`<div class="pad"><div class="nm">Оплачено через <b>нетм<i>♥</i>нет</b><span style="margin-left:auto">чек № 00812</span></div><div class="done"><div class="ok">${IC.checkL}</div>
+    <h2 class="h2" style="margin-top:16px">Оплачено ${fmt(billTotal())}</h2>
+    <div style="color:var(--muted)">Счёт ${fmt(BILL_SUM)}${tipAmt() ? ' + чаевые ' + fmt(tipAmt()) : ''}</div>
+    ${tipAmt() ? `<span class="badge g" style="margin-top:10px">${IC.heart} Команда получит чаевые</span>` : ''}</div>
+    ${S.bill.forAll ? `<div class="promo" style="margin-top:22px"><span class="kicker" style="color:#fff;opacity:.85">Альфа Покупки</span><h3>Заплатили за всех? Скиньте доли друзьям</h3><p>Счёт и позиции уже перенесены. Друзьям хватит ссылки — приложение не нужно.</p><button class="btn tap" data-a="go" data-x="who">${IC.split}Разделить счёт</button></div>` : ''}
+    <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center"><span class="ic" style="color:var(--green)">${IC.star}</span><div style="flex:1"><b>Теперь можно оставить отзыв</b><div style="font-size:13.5px;color:var(--muted)">Вы оплатили счёт в «Хачапури и вино»</div></div><button class="btn s sm tap" data-a="review" data-x="hach">${S.myRev.hach ? 'Готово ✓' : 'Написать'}</button></div>
+    <button class="btn s tap" style="margin-top:12px" data-a="toast" data-x="Чек отправлен на почту">${IC.receipt}Электронный чек</button>
+  </div>`};
+}
+function pgWho(){
+  const b = S.bill, all = ['me','denis','alex','olga','masha','katya'];
+  return {title:'Участники', body:`<div class="pad"><h1 class="h1" style="font-size:30px">Кто был за столом?</h1>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 14px"><div><b>Хачапури и вино</b><div style="font-size:13px;color:var(--muted)">Стол 7 · сегодня</div></div><div style="text-align:right"><b class="num">${fmt(billTotal())}</b><div style="font-size:12px;color:var(--muted)">вы заплатили за всех</div></div></div>
+    <div class="list">${all.map(id => { const on = b.people.includes(id); return `<button class="row tap" data-a="person" data-x="${id}" ${id === 'me' ? 'disabled style="opacity:1"' : ''}>${av(id)}<span class="t"><b>${F[id].n}</b><span>${id === 'me' ? 'Организатор · оплатили счёт' : F[id].app ? 'В Покупках' : 'Нет приложения · пригласим по ссылке'}</span></span><span class="check ${on ? 'on' : ''}">${on ? IC.check : ''}</span></button>`; }).join('')}
+      <button class="row tap" data-a="toast" data-x="В демо список друзей фиксированный"><span class="ic">${IC.plus}</span><span class="t"><b>Добавить ещё</b><span>Из контактов или по ссылке</span></span></button></div>
+  </div>`, foot:`<button class="btn p tap" data-a="go" data-x="how" ${b.people.length < 2 ? 'disabled' : ''}>Дальше · ${b.people.length} ${b.people.length < 5 ? 'участника' : 'участников'}</button>`};
+}
+function pgHow(){
+  const b = S.bill, sh = shares(), total = billTotal(), sumSh = Object.values(sh).reduce((a, c) => a + c, 0), diff = Math.round(total - sumSh);
+  let body = '';
+  if (b.mode === 'items'){
+    body = `<div class="list">${BILL_ITEMS.map(it => `<div class="itemrow"><div class="top2"><span>${esc(it.n)}${it.q > 1 ? ' × ' + it.q : ''}</span><span class="num">${fmt(it.p)}</span></div><div class="who2">${b.people.map(p => `<button class="tap ${b.who[it.id].includes(p) ? 'on' : ''}" data-a="eat" data-x="${it.id}|${p}">${av(p)}${first(p)}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center;cursor:pointer" tabindex="0" role="switch" data-a="tipProp"><div style="flex:1"><b>Чаевые ${fmt(tipAmt())}</b><div style="font-size:13.5px;color:var(--muted)">${b.tipProp ? 'Делим пропорционально заказу' : 'Делим поровну'}</div></div><span class="tog ${b.tipProp ? 'on' : ''}"></span></div>`;
+  } else if (b.mode === 'equal'){
+    body = `<div class="card"><div class="kicker">Поровну на ${b.people.length}</div><div class="total num" style="margin-top:8px">${Math.round(total / b.people.length).toLocaleString('ru-RU')}<small>₽</small></div><div style="color:var(--muted);font-size:13.5px;margin-top:6px">с каждого, включая чаевые</div></div>`;
+  } else {
+    body = `<div class="list">${b.people.map(p => `<div class="row">${av(p)}<span class="t"><b>${F[p].n}</b></span><input class="inp num" style="width:120px;height:42px;text-align:right" inputmode="numeric" id="sum_${p}" value="${Math.round(sh[p])}"></div>`).join('')}</div>
+      <p class="sub" style="margin-top:10px;font-size:13.5px;${diff ? 'color:var(--red)' : ''}" id="sumHint">${diff ? (diff > 0 ? 'Не распределено ' + fmt(diff) : 'Лишние ' + fmt(-diff)) : 'Всё распределено ✓'}</p>`;
+  }
+  const others = b.people.filter(p => p !== 'me');
+  return {title:'Как делим?', body:`<div class="pad"><h1 class="h1" style="font-size:30px">Как делим?</h1><p class="sub">Друзья увидят свою часть и позиции.</p>
+    <div class="seg" style="margin-bottom:14px">${[['items','Каждый своё'],['equal','Поровну'],['sums','Суммы']].map(([k, t]) => `<button class="${b.mode === k ? 'on' : ''}" data-a="mode" data-x="${k}">${t}</button>`).join('')}</div>
+    ${body}
+    <div class="sec"><span class="kicker">Итого</span></div>
+    <div class="list">${b.people.map(p => `<div class="row">${av(p, 'sm')}<span class="t"><b>${p === 'me' ? 'Ваша часть' : F[p].n}</b></span><span class="r num">${fmt(sh[p])}</span></div>`).join('')}</div>
+    <div class="card" style="margin-top:12px;display:flex;justify-content:space-between"><span>Вернут друзья</span><b class="num" style="color:var(--green)">${fmt(others.reduce((s, p) => s + sh[p], 0))}</b></div>
+  </div>`, foot:`<button class="btn p tap" data-a="send" ${b.mode === 'sums' && diff ? 'disabled' : ''}>${IC.share}Отправить друзьям · ${others.length}</button>`};
+}
+function owedSum(){ const sh = S.bill.final || shares(); return S.bill.people.filter(p => p !== 'me').reduce((s, p) => s + sh[p], 0); }
+function retSum(){ const sh = S.bill.final || shares(); return Object.keys(S.bill.ret).reduce((s, p) => s + sh[p], 0); }
+function retPct(){ return Math.round(retSum() / owedSum() * 100); }
+function pgStatus(){
+  const b = S.bill, sh = b.final, others = b.people.filter(p => p !== 'me'), all = others.every(p => b.ret[p]);
+  return {title:'Доли друзей', body:`<div class="pad">
+    <div class="kicker" style="margin-top:4px">Хачапури и вино · стол 7</div><h1 class="h1" style="font-size:30px">${all ? 'Все вернули 🎉' : 'Ждём доли'}</h1>
+    <div class="card"><div class="bar g"><i style="width:${retPct()}%"></i></div><div class="meta" style="margin-top:10px"><b class="num" style="font-size:20px">${fmt(retSum())}</b><span>из ${fmt(owedSum())}</span></div></div>
+    <div class="list" style="margin-top:12px">${others.map(p => `<div class="row">${av(p)}<span class="t"><b>${F[p].n}</b><span>${b.ret[p] ? (F[p].app ? 'Вернул в Покупках' : 'Оплатил по ссылке через СБП') : F[p].app ? 'Получил пуш в Покупках' : 'Получит ссылку'}${b.reminded[p] && !b.ret[p] ? ' · напомнили' : ''}</span></span><span class="r num">${fmt(sh[p])}<span>${b.ret[p] ? '<span style="color:var(--green);font-weight:700">✓ вернул</span>' : `<button class="lnk" data-a="nudge" data-x="${p}">Напомнить</button>`}</span></span></div>`).join('')}</div>
+    ${others.some(p => !F[p].app) ? `<div class="sec"><span class="kicker">Ссылка для тех, у кого нет Ясеня</span></div>
+      <div class="card"><div class="sharebox">${IC.link}<span>netmonet.co/s/00812</span><button class="lnk" data-a="toast" data-x="Ссылка скопирована">${IC.copy}</button></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn s sm tap" style="flex:1" data-a="toast" data-x="Открыли Telegram">Telegram</button><button class="btn s sm tap" style="flex:1" data-a="toast" data-x="Открыли WhatsApp">WhatsApp</button></div>
+        <p class="sub" style="margin:10px 0 0;font-size:13px">Друг откроет ссылку, отметит свои позиции и оплатит из любого банка. Регистрация не нужна.</p></div>` : ''}
+    <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center"><span class="ic">${IC.bell}</span><div style="flex:1;font-size:14px">Если кто-то забудет, Покупки сами напомнят завтра в 12:00. Вам не нужно писать каждому.</div></div>
+    ${S.myRev.hach ? '' : `<div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center"><span class="ic" style="color:var(--green)">${IC.star}</span><div style="flex:1"><b>Как вам «Хачапури и вино»?</b><div style="font-size:13.5px;color:var(--muted)">Отзыв получит отметку «Гость оплатил»</div></div><button class="btn s sm tap" data-a="review" data-x="hach">Отзыв</button></div>`}
+  </div>`};
+}
+function pgPlanNew(){
+  const d = S.draft, pl = d.place ? P(d.place) : null;
+  const typeT = {dinner:'Ужин или встреча', trip:'Поездка', event:'Мероприятие'}[d.type];
+  return {title:'Новый план', body:`<div class="pad"><div class="kicker" style="margin-top:4px">${typeT}</div><h1 class="h1" style="font-size:30px">Соберём всех</h1>
+    <label class="field"><span>Название</span><input class="inp" id="pTitle" value="${esc(d.title)}" placeholder="Например, ужин в пятницу"></label>
+    <div class="field"><span>Место</span>${pl ? `<button class="card tapc" style="display:flex;gap:12px;align-items:center;width:100%;padding:12px" data-a="pickPlace"><span class="ic" style="background:${pl.g};font-size:22px">${pl.em}</span><span style="flex:1"><b style="display:block">${esc(pl.name)}</b><span style="font-size:13px;color:var(--muted)">${esc(pl.kind)} · ★ ${pl.rating} · чек ~${fmt(pl.check)}</span></span><span class="lnk">Сменить</span></button>` : `<button class="btn s tap" data-a="pickPlace">${IC.places}Выбрать из ленты мест</button>`}</div>
+    <div class="field"><span>Когда — друзья проголосуют</span><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${['Пт, 19:30','Сб, 13:00','Сб, 19:00','Вс, 18:00'].map(t => `<button class="chip tap ${d.times.includes(t) ? 'on' : ''}" data-a="dTime" data-x="${t}">${t}</button>`).join('')}</div></div>
+    <div class="field"><span>Кого позвать</span><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${['masha','denis','alex','olga','katya'].map(f => `<button class="chip tap ${d.people.includes(f) ? 'on' : ''}" data-a="dPerson" data-x="${f}">${first(f)}</button>`).join('')}</div></div>
+    <div class="card" style="display:flex;gap:12px;align-items:center;cursor:pointer" tabindex="0" role="switch" data-a="dDeposit"><div style="flex:1"><b>Забронировать стол с депозитом</b><div style="font-size:13.5px;color:var(--muted)">Депозит ${fmt(2000)} пойдёт в счёт. Скинемся поровну: по ${fmt(2000 / (d.people.length + 1))}</div></div><span class="tog ${d.deposit ? 'on' : ''}"></span></div>
+  </div>`, foot:`<button class="btn p tap" data-a="planCreate" ${pl && d.times.length && d.people.length ? '' : 'disabled'}>Создать и позвать друзей</button><div class="hint">${pl && d.times.length && d.people.length ? 'Друзья получат приглашение в Покупках или по ссылке' : 'Выберите место, время и хотя бы одного друга'}</div>`};
+}
+function pgPlan(id){
+  const p = S.plans.find(x => x.id === id);
+  if (p.type === 'trip') return pgTrip(p);
+  const pl = P(p.place);
+  if (p.done) return {title:p.title, body:`<div class="pad"><div class="hero" style="background:${pl.g};border-radius:24px;height:160px;margin-top:4px"><span class="em">${pl.em}</span><div class="cap"><span>${esc(p.when)}</span><b>${esc(p.title)}</b></div></div>
+    <div class="card" style="margin-top:12px"><b>Билеты поделены на 4</b><div style="color:var(--muted);font-size:13.5px">По ${fmt(900)} · все вернули Алексею</div></div>
+    <div class="card"><b>${esc(pl.name)}</b><div style="color:var(--muted);font-size:13.5px">${S.paidPlaces.has(pl.id) ? 'Вы оплатили — можно оставить отзыв' : 'Платил Алексей, поэтому отзыв может оставить только он'}</div></div></div>`};
+  const votes = p.votes, top = Object.entries(votes).sort((a, b) => b[1].length - a[1].length)[0];
+  const steps = [
+    ['Место', pl.name, 'ok'],
+    ['Время', p.time ? p.time : `Голосуют: ${Object.values(votes).reduce((s, v) => s + v.length, 0)} из ${p.people.length}`, p.time ? 'ok' : 'now'],
+    ['Бронь', p.booked ? `Стол на ${p.people.length} · ${p.time}` : 'После голосования', p.booked ? 'ok' : ''],
+    ['Скинуться на депозит', p.deposit ? (p.booked ? `${Object.keys(p.paid).length} из ${p.people.length} · по ${fmt(2000 / p.people.length)}` : `по ${fmt(2000 / p.people.length)}`) : 'Без депозита', p.deposit && p.booked && Object.keys(p.paid).length === p.people.length ? 'ok' : p.booked ? 'now' : ''],
+  ];
+  let action = '';
+  if (!p.time) action = `<div class="sec"><span class="kicker">Ваш голос</span></div>${Object.keys(votes).map(t => `<button class="vote tap ${votes[t].includes('me') ? 'on' : ''}" data-a="vote" data-x="${p.id}|${t}"><span class="t">${t}</span><span class="avs">${votes[t].map(v => av(v, 'sm')).join('')}</span></button>`).join('')}
+    ${top && top[1].length >= 2 ? `<button class="btn p tap" style="margin-top:14px" data-a="bookPlan" data-x="${p.id}">Забронировать на ${top[0]}</button>` : ''}`;
+  else if (p.deposit && !p.paid.me) action = `<button class="btn p tap" style="margin-top:14px" data-a="payDep" data-x="${p.id}">Оплатить свою часть · ${fmt(2000 / p.people.length)}</button>`;
+  return {title:p.title, body:`<div class="pad">
+    <div class="hero" style="background:${pl.g};border-radius:24px;height:170px;margin-top:4px"><span class="em">${pl.em}</span><div class="cap"><span>${esc(pl.name)} · ${esc(pl.area)}</span><b>${esc(p.title)}</b></div></div>
+    <div class="card" style="margin-top:12px"><div class="steps">${steps.map(([t, s, c], i) => `<div class="step ${c}"><span class="n">${c === 'ok' ? IC.check : i + 1}</span><span class="t"><b>${t}</b><span>${esc(s)}</span></span></div>`).join('')}</div></div>
+    ${action}
+    <div class="sec"><span class="kicker">Участники</span></div>
+    <div class="list">${p.people.map(f => `<div class="row">${av(f, 'sm')}<span class="t"><b>${f === 'me' ? 'Вы · организатор' : F[f].n}</b></span><span class="r" style="font-size:13px;font-weight:600">${p.booked && p.deposit ? (p.paid[f] ? '<span style="color:var(--green)">✓ скинулся</span>' : '<span style="color:var(--muted)">ждём</span>') : Object.values(votes).some(v => v.includes(f)) ? '<span style="color:var(--green)">проголосовал</span>' : '<span style="color:var(--muted)">приглашён</span>'}</span></div>`).join('')}</div>
+    <div class="sec"><span class="kicker">Что происходит</span></div>
+    <div class="log">${p.log.slice().reverse().map(l => `<div>${esc(l)}</div>`).join('')}</div>
+    <button class="btn s tap" style="margin-top:14px" data-a="toast" data-x="Ссылка-приглашение скопирована">${IC.link}Пригласить по ссылке</button>
+  </div>`};
+}
+function pgTrip(p){
+  const paidN = Object.keys(p.paid).length, total = p.share * p.people.length;
+  return {title:p.title, body:`<div class="pad">
+    <div class="hero" style="background:linear-gradient(140deg,#13324d,#3f7fb0);border-radius:24px;height:170px;margin-top:4px"><span class="em">🕌</span><div class="cap"><span>${esc(p.when)} · ${p.people.length} человека</span><b>${esc(p.title)}</b></div></div>
+    <div class="card" style="margin-top:12px"><div style="display:flex;gap:12px;align-items:center"><span class="ic">${IC.ticket}</span><div style="flex:1"><b>Поезд 054А · 4 места</b><div style="font-size:13.5px;color:var(--muted)">Пт 22:10 → Сб 09:40 · данные подтянуты из Туту</div></div><span class="badge g">Куплены</span></div></div>
+    <div class="card"><div style="display:flex;gap:12px;align-items:center"><span class="ic">${IC.bed}</span><div style="flex:1"><b>Апартаменты у Кремля</b><div style="font-size:13.5px;color:var(--muted)">2 ночи · ${fmt(18400)} · бронь в Альфа Тревел</div></div><span class="badge g">Бронь</span></div></div>
+    <div class="card"><div class="kicker">Общий бюджет</div><div class="total num" style="font-size:36px;margin:8px 0 10px">${total.toLocaleString('ru-RU')}<small>₽</small></div>
+      <div class="bar g"><i style="width:${paidN / p.people.length * 100}%"></i></div>
+      <div class="meta" style="margin-top:8px"><b>${fmt(p.share * paidN)}</b><span>собрано · по ${fmt(p.share)} с человека</span></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:8px">Билеты ${fmt(15600)} + жильё ${fmt(18400)} + общая касса на месте ${fmt(12000)}</div></div>
+    <div class="sec"><span class="kicker">Кто скинулся</span></div>
+    <div class="list">${p.people.map(f => `<div class="row">${av(f, 'sm')}<span class="t"><b>${f === 'me' ? 'Вы' : F[f].n}</b></span><span class="r" style="font-size:13px">${p.paid[f] ? '<span style="color:var(--green)">✓ ' + fmt(p.share) + '</span>' : '<span style="color:var(--muted)">ещё нет</span>'}</span></div>`).join('')}</div>
+  </div>`, foot: p.paid.me ? `<div class="hint" style="font-size:14px;color:var(--green);font-weight:700">✓ Все скинулись — можно ехать</div>` : `<button class="btn p tap" data-a="tripPay" data-x="${p.id}">Скинуться · ${fmt(p.share)}</button>`};
+}
+function pgFund(id){
+  const f = S.funds.find(x => x.id === id);
+  return {title:f.pub ? 'Публичный сбор' : 'Сбор друзей', body:`<div class="pad">
+    <div class="hero" style="background:${f.pub ? 'linear-gradient(140deg,#4a2c12,#b07a3a)' : 'linear-gradient(140deg,#3b1d5a,#9b5de5)'};border-radius:24px;height:170px;margin-top:4px"><span class="em">${f.em}</span><div class="tagtop">${f.pub ? `<span class="badge">${IC.shield}Организатор проверен</span>` : ''}</div><div class="cap"><span>${F[f.org] ? 'Собирает ' + esc(F[f.org].n) : esc(f.org)}</span><b>${esc(f.title)}</b></div></div>
+    <div class="card" style="margin-top:12px"><div class="bar"><i style="width:${Math.min(100, f.got / f.goal * 100)}%"></i></div><div class="meta" style="margin-top:10px"><b class="num" style="font-size:20px">${fmt(f.got)}</b><span>из ${fmt(f.goal)}${f.pub ? ' · ' + (f.donors + (f.mine ? 1 : 0)) + ' человек' : ''}</span></div>
+      ${f.mine ? `<div class="badge b" style="margin-top:10px">Вы поддержали на ${fmt(f.mine)}</div>` : ''}</div>
+    ${f.pub ? `<p style="margin:14px 2px">Шарика нашли на трассе с травмой лапы. Нужны операция, лекарства и корм на время восстановления. Приют отчитывается чеками за каждую покупку.</p>
+      <button class="row card tapc" style="width:100%" data-a="report">${IC.receipt}<span class="t"><b>Отчёт с чеками</b><span>4 чека на ${fmt(31700)} · обновлён вчера</span></span>${IC.chev}</button>`
+      : `<div class="sec"><span class="kicker">Скинулись</span></div><div class="list">${f.members.map(m => `<div class="row">${av(m, 'sm')}<span class="t"><b>${F[m].n}</b></span><span class="r num">${m === 'masha' ? fmt(3000) : m === 'denis' ? fmt(2000) : fmt(1500)}</span></div>`).join('')}</div>
+      <p class="sub" style="margin-top:10px;font-size:13px">Катя этот сбор не видит.</p>`}
+  </div>`, foot:`<button class="btn p tap" data-a="donate" data-x="${f.id}">${f.pub ? IC.heart + 'Поддержать' : IC.gift + 'Скинуться'}</button>`};
+}
+
+const PAGES = {place:pgPlace, review:pgReview, pay:pgPay, paid:pgPaid, who:pgWho, how:pgHow, status:pgStatus, planNew:pgPlanNew, plan:pgPlan, fund:pgFund};
+
+/* ===================== шторки ===================== */
+function sheetHTML(){
+  const d = S.sd;
+  switch (S.sheet){
+  case 'planType': return `<div class="sh"><h2 class="h2">Что планируем?</h2></div><div class="sb"><div class="list">
+    ${[['dinner','🍽️','Ужин или встреча','Место из ленты, голосование за время, бронь стола'],['trip','🚆','Поездка','Билеты, жильё и общий бюджет — каждый скидывается'],['event','🎟️','Мероприятие','Концерт или спорт: билеты делим сразу']].map(([k, e, t, s]) => `<button class="row tap" data-a="planType" data-x="${k}"><span class="ic" style="font-size:22px">${e}</span><span class="t"><b>${t}</b><span>${s}</span></span>${IC.chev}</button>`).join('')}</div></div>`;
+  case 'pickPlace': return `<div class="sh"><h2 class="h2">Выберите место</h2><p class="sub" style="margin:0">Сначала — где были ваши друзья</p></div><div class="sb"><div class="list">
+    ${PLACES.filter(p => S.draft.type !== 'event' || ['event','walk','active'].includes(p.cat)).sort((a, b) => b.friends.length - a.friends.length).map(p => `<button class="row tap" data-a="setPlace" data-x="${p.id}"><span class="ic" style="background:${p.g};font-size:20px">${p.em}</span><span class="t"><b>${esc(p.name)}</b><span>${esc(p.kind)} · ★ ${p.rating}${p.friends.length ? ' · ' + p.friends.map(first).join(', ') + ' были' : ''}</span></span></button>`).join('')}</div></div>`;
+  case 'lend': return `<div class="sh"><h2 class="h2">Одолжить другу</h2></div><div class="sb">
+    <div class="field"><span>Кому</span><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${['masha','denis','alex','olga','katya'].map(f => `<button class="chip tap ${d.who === f ? 'on' : ''}" data-a="lWho" data-x="${f}">${first(f)}</button>`).join('')}</div></div>
+    <div class="field"><span>Сколько</span><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${[500,1000,3000,5000].map(a => `<button class="chip tap ${d.a === a ? 'on' : ''}" data-a="lAmt" data-x="${a}">${fmt(a)}</button>`).join('')}</div></div>
+    <div class="field"><span>Вернуть до</span><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${['через неделю','через 2 недели','через месяц'].map(t => `<button class="chip tap ${d.due === t ? 'on' : ''}" data-a="lDue" data-x="${t}">${t}</button>`).join('')}</div></div>
+    <div class="lock" style="margin-bottom:14px"><span class="ic">${IC.bell}</span><div>Без процентов. За день до срока Покупки сами напомнят ${d.who ? first(d.who) === 'Маша' || first(d.who) === 'Ольга' || first(d.who) === 'Катя' ? 'ей' : 'ему' : 'другу'} — вам не нужно писать.</div></div>
+    <button class="btn p tap" data-a="lendGo" ${d.who && d.a && d.due ? '' : 'disabled'}>Одолжить ${d.a ? fmt(d.a) : ''}</button></div>`;
+  case 'repay': { const x = S.owe.find(o => o.id === d.id); return `<div class="sh"><h2 class="h2">Вернуть ${first(x.who) === 'Маша' ? 'Маше' : first(x.who)}</h2><p class="sub" style="margin:0">${esc(x.why)}</p></div><div class="sb">
+    <div class="total num" style="margin:6px 0 16px">${x.a.toLocaleString('ru-RU')}<small>₽</small></div>
+    <button class="btn p tap" data-a="repayGo" data-x="${x.id}">Вернуть ${fmt(x.a)}</button><div class="hint" style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:8px">Демо · деньги не списываются</div></div>`; }
+  case 'donate': { const f = S.funds.find(x => x.id === d.id); const opts = f.pub ? [300,500,1000,2000] : [500,1000,1500]; return `<div class="sh"><h2 class="h2">${f.pub ? 'Поддержать сбор' : 'Скинуться на подарок'}</h2><p class="sub" style="margin:0">${esc(f.title)}</p></div><div class="sb">
+    <div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0 0 16px;padding:0">${opts.map(a => `<button class="chip tap ${d.a === a ? 'on' : ''}" data-a="dAmt" data-x="${a}">${fmt(a)}</button>`).join('')}</div>
+    ${f.pub ? `<div class="lock" style="margin-bottom:14px"><span class="ic">${IC.shield}</span><div>Организатор прошёл проверку. Вы получите отчёт с чеками о том, на что ушли деньги.</div></div>` : ''}
+    <button class="btn p tap" data-a="donGo" ${d.a ? '' : 'disabled'}>${f.pub ? 'Поддержать' : 'Скинуться'} ${d.a ? fmt(d.a) : ''}</button></div>`; }
+  case 'report': return `<div class="sh"><h2 class="h2">Отчёт с чеками</h2><p class="sub" style="margin:0">Лечение Шарика · приют загружает чеки сам</p></div><div class="sb"><div class="list">
+    ${[['Ветклиника «Вета» · операция','18 ноября',18500],['Лекарства и перевязки','20 ноября',6400],['Корм для восстановления','21 ноября',4300],['Анализы и рентген','22 ноября',2500]].map(([t, w, a]) => `<div class="row"><span class="ic">${IC.receipt}</span><span class="t"><b>${t}</b><span>${w} · чек приложен</span></span><span class="r num">${fmt(a)}</span></div>`).join('')}</div></div>`;
+  case 'newFund': return `<div class="sh"><h2 class="h2">Новый сбор</h2></div><div class="sb">
+    <label class="field"><span>На что собираем</span><input class="inp" id="fTitle" value="${esc(d.title || '')}" placeholder="Например, подарок Денису"></label>
+    <div class="field"><span>Цель</span><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0">${[5000,10000,30000].map(a => `<button class="chip tap ${d.goal === a ? 'on' : ''}" data-a="fGoal" data-x="${a}">${fmt(a)}</button>`).join('')}</div></div>
+    <div class="seg" style="margin-bottom:10px"><button class="${d.pub ? '' : 'on'}" data-a="fPub" data-x="0">Для друзей</button><button class="${d.pub ? 'on' : ''}" data-a="fPub" data-x="1">Публичный</button></div>
+    <p class="sub" style="font-size:13px">${d.pub ? 'Публичный сбор видят все. Перед запуском организатор проходит проверку, а участники получают отчёт с чеками.' : 'Сбор видят только приглашённые друзья.'}</p>
+    <button class="btn p tap" data-a="fundGo" ${d.goal ? '' : 'disabled'}>${d.pub ? 'Отправить на проверку' : 'Создать сбор'}</button></div>`;
+  }
+  return '';
+}
+
+/* ===================== отрисовка ===================== */
+let prevKeys = [], prevSheet = null, closingSheet = false;
+function render(){
+  const app = document.getElementById('app');
+  const scrolls = {}; app.querySelectorAll('[data-sk]').forEach(el => scrolls[el.dataset.sk] = el.scrollTop);
+  const active = document.activeElement && document.activeElement.id;
+  const tabHTML = {places:scrPlaces, plans:scrPlans, money:scrMoney, me:scrMe}[S.tab]();
+  const keys = S.stack.map(st => st.p + ':' + (st.x || ''));
+  const pages = S.stack.map((st, i) => {
+    const r = PAGES[st.p](st.x), key = keys[i], isNew = !prevKeys.includes(key);
+    return `<section class="pg ${isNew && i === S.stack.length - 1 ? 'enter' : ''}" data-key="${esc(key)}">
+      <div class="pghead"><button class="backbtn tap" data-a="back" aria-label="Назад">${IC.back}</button><div class="ttl">${esc(r.title)}</div></div>
+      <div class="scroll" data-sk="${esc(key)}" style="${r.foot ? '' : 'padding-bottom:40px'}">${r.body}</div>
+      ${r.foot ? `<div class="pgfoot">${r.foot}</div>` : ''}</section>`;
+  }).join('');
+  const dotMoney = S.bill.status === 'open';
+  app.innerHTML = `
+    <div class="views"><div class="scroll" data-sk="tab:${S.tab}">${tabHTML}</div></div>
+    <header class="top">${MARK}<div class="brandtxt"><b>Покупки</b><span>Альфа-Банк</span></div><span class="demo">демо</span><a class="menubtn tap" href="index.html">Меню</a></header>
+    <nav class="tabbar">${[['places','Места',IC.places],['plans','Планы',IC.plans],['money','Расчёты',IC.money],['me','Профиль',IC.me]].map(([k, t, ic]) => `<button class="tab tap ${S.tab === k ? 'on' : ''}" data-a="tab" data-x="${k}">${ic}${t}${k === 'money' && dotMoney ? '<span class="dot"></span>' : ''}</button>`).join('')}</nav>
+    ${pages}
+    ${S.sheet ? `<div class="scrim ${prevSheet ? 'on' : ''}" data-a="closeSheet"></div><div class="sheet" id="sheet"><div class="grab"><i></i></div>${sheetHTML()}</div>` : ''}
+    ${S.onb ? onbHTML() : ''}
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+  app.querySelectorAll('[data-sk]').forEach(el => { if (scrolls[el.dataset.sk] != null) el.scrollTop = scrolls[el.dataset.sk]; });
+  if (active){ const el = document.getElementById(active); if (el){ el.focus(); if (el.setSelectionRange && el.value != null) try { el.setSelectionRange(el.value.length, el.value.length); } catch(e){} } }
+  if (S.sheet && S.sheet !== prevSheet) openSheetAnim();
+  prevKeys = keys; prevSheet = S.sheet;
+  renderSide();
+}
+function onbHTML(){
+  return `<div class="onb"><div style="display:flex;align-items:center;gap:10px">${MARK}<b style="font-size:18px">Альфа<span style="display:block;font-size:11px;color:var(--muted);font-weight:600">Покупки</span></b><span style="flex:1"></span><button class="lnk" data-a="onbDone">Пропустить</button></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+      <div class="kicker" style="color:var(--brand)">Знакомьтесь</div>
+      <h1 class="h1" style="font-size:40px">Оплата и друзья.<br>В одном приложении.</h1>
+      <p class="sub" style="font-size:16px">Собирайте встречи, делите счета и смотрите, куда ходят друзья.</p>
+      ${[['🧾','Один заплатил — остальные вернули','Делите счёт по ссылке, даже если у друга нет приложения'],['🗓️','Планы вместе','Место, время, бронь и общий бюджет в одном месте'],['📍','Лента мест','Отзывы только от гостей, которые оплатили счёт'],['🤝','Долги и сборы','Напоминания приходят сами, сборы — с отчётом']].map(([e, t, s]) => `<div class="feat"><span style="font-size:26px;line-height:1">${e}</span><div><b>${t}</b><span>${s}</span></div></div>`).join('')}
+    </div>
+    <button class="btn p tap" data-a="onbDone">Начать</button><div style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:8px">Клиенты Альфы входят по карте и СМС, остальные — через СБП · демо</div></div>`;
+}
+function renderSide(){
+  const side = document.getElementById('side'); if (!side) return;
+  const g = [
+    ['pay','Оплатите счёт и разделите его по ссылке','В «Хачапури и вино» — один платит, друзья возвращают доли', S.bill.status === 'sent'],
+    ['review','Оставьте отзыв о месте','Можно только там, где вы оплатили счёт', Object.keys(S.myRev).length > 0],
+    ['plan','Соберите друзей на ужин','Место из ленты, голосование, бронь и депозит', S.plans.some(p => p.booked)],
+    ['debts','Верните долг или поддержите сбор','Напоминания, сборы друзей и публичные сборы с чеками', S.owe.length === 0 || S.funds.some(f => f.mine)],
+  ];
+  side.innerHTML = `<div class="eyebrow">R&amp;D · АЛЬФА ПОКУПКИ · MVP</div>
+    <h1>Жизнь <em>случается.</em></h1>
+    <p>Кошелёк с совместным планированием трат. Расчёты — в НетМонет, всё вокруг них — в Покупках. Нажмите на сценарий, чтобы открыть его в телефоне.</p>
+    <ol class="guide">${g.map(([k, t, d, ok], i) => `<li class="${ok ? 'dn' : ''}"><button class="tap" data-a="guide" data-x="${k}"><span class="n">${ok ? '✓' : i + 1}</span><span><b>${t}</b><span class="d">${d}</span></span></button></li>`).join('')}</ol>
+    <a class="back2 tap" href="index.html">← Меню исследования</a>
+    <div class="note">Демонстрация · деньги не списываются · данные выдуманы</div>`;
+}
+
+/* шторка: открывается пружиной, смахивается вниз с учётом скорости */
+let stopSheet = null;
+function openSheetAnim(){
+  const sh = document.getElementById('sheet'), scrim = document.querySelector('.scrim'); if (!sh) return;
+  const h = sh.offsetHeight; sh.style.transform = `translateY(${h}px)`;
+  requestAnimationFrame(() => scrim && scrim.classList.add('on'));
+  stopSheet && stopSheet();
+  stopSheet = spring(h, 0, {damping:.86, response:.38}, y => sh.style.transform = `translateY(${y}px)`);
+}
+function closeSheet(v = 0){
+  const sh = document.getElementById('sheet'), scrim = document.querySelector('.scrim');
+  if (!sh || closingSheet){ S.sheet = null; render(); return; }
+  closingSheet = true; scrim && scrim.classList.remove('on');
+  const cur = new DOMMatrix(getComputedStyle(sh).transform).m42 || 0;
+  stopSheet && stopSheet();
+  stopSheet = spring(cur, sh.offsetHeight + 20, {damping:1, response:.3, v}, y => sh.style.transform = `translateY(${y}px)`, () => { closingSheet = false; S.sheet = null; S.sd = {}; render(); });
+}
+(function sheetDrag(){
+  let st = null;
+  document.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.grab, .sheet .sh'); if (!g || e.target.closest('button,input,textarea')) return;
+    const sh = document.getElementById('sheet'); if (!sh) return;
+    stopSheet && stopSheet();
+    st = {sh, y0:e.clientY, base:new DOMMatrix(getComputedStyle(sh).transform).m42 || 0, hist:[[performance.now(), e.clientY]]};
+    g.setPointerCapture(e.pointerId);
+  });
+  document.addEventListener('pointermove', e => {
+    if (!st) return;
+    let dy = st.base + e.clientY - st.y0;
+    if (dy < 0) dy = -Math.pow(-dy, .7);  // резиновое сопротивление вверх
+    st.sh.style.transform = `translateY(${dy}px)`;
+    st.hist.push([performance.now(), e.clientY]); if (st.hist.length > 6) st.hist.shift();
+  });
+  const end = e => {
+    if (!st) return;
+    const h = st.hist, a = h[0], b = h[h.length - 1], v = (b[1] - a[1]) / Math.max(1, b[0] - a[0]) * 1000;
+    const cur = new DOMMatrix(getComputedStyle(st.sh).transform).m42 || 0, proj = cur + v * .2, sh = st.sh; st = null;
+    if (proj > sh.offsetHeight * .4) closeSheet(v);
+    else stopSheet = spring(cur, 0, {damping:.8, response:.3, v}, y => sh.style.transform = `translateY(${y}px)`);
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+})();
+
+/* пуш как в iOS: выезжает сверху, смахивается вверх */
+function push(title, text){
+  const app = document.getElementById('app');
+  const el = document.createElement('div'); el.className = 'push'; el.setAttribute('role', 'status');
+  el.innerHTML = `${MARK}<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><small>ПОКУПКИ</small><small>сейчас</small></div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
+  app.appendChild(el);
+  let stop = spring(-120, 0, {damping:.82, response:.42}, y => el.style.transform = `translateY(${y}px)`);
+  const hide = (v = 0) => { stop(); stop = spring(new DOMMatrix(getComputedStyle(el).transform).m42 || 0, -140, {damping:1, response:.3, v}, y => el.style.transform = `translateY(${y}px)`, () => el.remove()); };
+  let t = setTimeout(hide, 3800), y0 = null;
+  el.addEventListener('pointerdown', e => { y0 = e.clientY; stop(); clearTimeout(t); el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (y0 == null) return; const d = e.clientY - y0; el.style.transform = `translateY(${d < 0 ? d : Math.pow(d, .6)}px)`; });
+  el.addEventListener('pointerup', e => { const d = e.clientY - y0; y0 = null; if (d < -25) hide(-800); else { stop = spring(new DOMMatrix(getComputedStyle(el).transform).m42 || 0, 0, {damping:.8, response:.3}, y => el.style.transform = `translateY(${y}px)`); t = setTimeout(hide, 2500); } });
+}
+// пуш живёт поверх экрана и переживает перерисовку
+const _render = render;
+render = function(){ const pushes = [...document.querySelectorAll('#app .push')]; _render(); pushes.forEach(p => document.getElementById('app').appendChild(p)); };
+
+/* ===================== действия ===================== */
+function goPage(p, x){ S.sheet = null; S.stack.push({p, x}); render(); }
+function back(){
+  const el = document.querySelector('.pg:last-of-type');
+  if (!el || reduceMotion){ S.stack.pop(); render(); return; }
+  el.classList.remove('enter'); el.classList.add('leave');
+  const st = S.stack.pop(); prevKeys = S.stack.map(s => s.p + ':' + (s.x || ''));
+  setTimeout(() => render(), 300);
+}
+function later(ms, fn){ setTimeout(() => { fn(); render(); }, ms); }
+const A = {
+  tab(x){ S.tab = x; S.stack = []; render(); const sc = document.querySelector('.views .scroll'); if (sc) sc.scrollTop = 0; },
+  view(x){ S.view = x; S.mapSel = null; render(); },
+  cat(x){ S.cat = x; S.mapSel = null; render(); },
+  pin(x){ S.mapSel = S.mapSel === x ? null : x; render(); },
+  open(x){ goPage('place', x); },
+  back(){ back(); },
+  go(x){ if (x === 'pay' && S.bill.status !== 'open') x = S.bill.status === 'sent' ? 'status' : 'paid'; goPage(x); },
+  money(x){ S.money = x; render(); },
+  onbDone(){ S.onb = false; try { localStorage.setItem('yasen.mvp.onb', '1'); } catch(e){} render(); },
+  toast(x){ toast(x); },
+  reset(){ try { localStorage.removeItem('yasen.mvp.onb'); } catch(e){} S = fresh(); prevKeys = []; render(); },
+  guide(x){
+    S.onb = false; S.sheet = null;
+    if (x === 'pay'){ S.tab = 'money'; S.money = 'bills'; S.stack = []; A.go('pay'); }
+    else if (x === 'review'){ S.tab = 'places'; S.stack = []; goPage('place', S.bill.status === 'open' ? 'zerno' : 'hach'); }
+    else if (x === 'plan'){ S.tab = 'plans'; S.stack = []; render(); setTimeout(() => A.newPlan(), 250); }
+    else { S.tab = 'money'; S.money = 'debts'; S.stack = []; render(); }
+  },
+  // отзывы
+  review(x){ S.sd = {st:0, tags:[], t:''}; goPage('review', x); },
+  st(x){ S.sd.st = +x; render(); },
+  rtag(x){ const t = S.sd.tags || (S.sd.tags = []); const i = t.indexOf(x); i < 0 ? t.push(x) : t.splice(i, 1); render(); },
+  revVis(){ S.revVis = S.revVis === 'friends' ? 'all' : 'friends'; render(); },
+  sendRev(x){
+    const d = S.sd, text = (d.t || '').trim() || (d.tags || []).join(', ') || 'Понравилось';
+    S.myRev[x] = {st:d.st, t:text}; S.sd = {};
+    S.stack = S.stack.filter(s => s.p !== 'review');
+    if (!S.stack.some(s => s.p === 'place' && s.x === x)) S.stack.push({p:'place', x});
+    render(); toast('Отзыв опубликован · отметка «Гость оплатил»');
+  },
+  // оплата и деление
+  tip(x){ S.bill.tip = +x; render(); },
+  forAll(){ S.bill.forAll = !S.bill.forAll; render(); },
+  method(x){ S.bill.method = x; render(); },
+  pay(){
+    S.sd.paying = true; render();
+    later(1300, () => { S.sd = {}; S.bill.status = 'paid'; S.paidPlaces.add('hach'); S.stack = S.stack.filter(s => s.p !== 'pay'); S.stack.push({p:'paid'}); });
+  },
+  person(x){ const p = S.bill.people, i = p.indexOf(x); i < 0 ? p.push(x) : p.splice(i, 1); S.bill.sums = {}; render(); },
+  mode(x){ if (x === 'sums'){ const base = shares(); S.bill.sums = {}; S.bill.people.forEach(p => S.bill.sums[p] = Math.round(base[p])); fixRound(); } S.bill.mode = x; render(); },
+  eat(x){ const [it, p] = x.split('|'), w = S.bill.who[it], i = w.indexOf(p); if (i < 0) w.push(p); else if (w.length > 1) w.splice(i, 1); else toast('Хотя бы один человек должен это съесть'); render(); },
+  tipProp(){ S.bill.tipProp = !S.bill.tipProp; render(); },
+  send(){
+    const b = S.bill; b.final = shares(); b.status = 'sent'; b.ret = {};
+    S.stack = [{p:'status'}]; S.tab = 'money'; S.money = 'bills'; render();
+    const others = b.people.filter(p => p !== 'me');
+    const inApp = others.filter(p => F[p].app), link = others.filter(p => !F[p].app);
+    if (inApp[0]) later(2600, () => { b.ret[inApp[0]] = true; push(`${first(inApp[0])} вернул ${fmt(b.final[inApp[0]])}`, `Ужин в «Хачапури и вино» · осталось ${fmt(owedSum() - retSum())}`); });
+    if (link[0]) later(6200, () => { b.ret[link[0]] = true; push(`${first(link[0])} оплатила по ссылке`, `${fmt(b.final[link[0]])} через СБП из своего банка`); });
+  },
+  nudge(x){
+    const b = S.bill; b.reminded[x] = true; render(); toast(`Напомнили: ${first(x)}`);
+    later(2200, () => { b.ret[x] = true; push(`${first(x)} вернул ${fmt(b.final[x])}`, 'Все доли собраны'); });
+  },
+  // планы
+  newPlan(){ S.sheet = 'planType'; render(); },
+  planType(x){ S.sheet = null; S.draft = {type:x, title:x === 'dinner' ? 'Ужин в пятницу' : x === 'event' ? 'Концерт в субботу' : 'Поездка', place:x === 'event' ? 'iono' : null, times:[], people:[], deposit:x === 'dinner'}; if (x === 'trip'){ render(); goPage('plan', 'kzn'); toast('Так выглядит поездка, которую уже собирают'); return; } goPage('planNew'); },
+  planWith(x){ S.draft = {type:'dinner', title:'Ужин в пятницу', place:x, times:['Пт, 19:30','Сб, 19:00'], people:[...P(x).friends.filter(f => f !== 'olga')], deposit:true}; S.tab = 'plans'; S.stack = []; goPage('planNew'); },
+  book(x){ A.planWith(x); },
+  pickPlace(){ S.sheet = 'pickPlace'; render(); },
+  setPlace(x){ S.draft.place = x; S.sheet = null; render(); },
+  dTime(x){ const t = S.draft.times, i = t.indexOf(x); i < 0 ? t.push(x) : t.splice(i, 1); render(); },
+  dPerson(x){ const t = S.draft.people, i = t.indexOf(x); i < 0 ? t.push(x) : t.splice(i, 1); render(); },
+  dDeposit(){ S.draft.deposit = !S.draft.deposit; render(); },
+  planCreate(){
+    const d = S.draft, id = 'p' + Date.now();
+    const p = {id, type:d.type, title:d.title || 'Встреча', when:d.times.join(' или '), place:d.place, people:['me', ...d.people], votes:Object.fromEntries(d.times.map(t => [t, []])), deposit:d.deposit, paid:{}, log:['Вы создали план и позвали друзей']};
+    S.plans.unshift(p); S.draft = null; S.stack = [{p:'plan', x:id}]; render();
+    const t0 = d.times[0];
+    d.people.forEach((f, i) => later(1500 + i * 1300, () => { const t = i === d.people.length - 1 && d.times[1] ? d.times[1] : t0; p.votes[t].push(f); p.log.push(`${first(f)} ${['Маша','Ольга','Катя'].includes(first(f)) ? 'проголосовала' : 'проголосовал'} за ${t}`); if (i === 0) push(`${first(f)} в деле`, `Голос за ${t} · ${p.title}`); }));
+  },
+  vote(x){ const [id, t] = x.split('|'), p = S.plans.find(q => q.id === id); Object.values(p.votes).forEach(v => { const i = v.indexOf('me'); if (i >= 0) v.splice(i, 1); }); p.votes[t].push('me'); p.log.push('Вы проголосовали за ' + t); render(); },
+  bookPlan(x){
+    const p = S.plans.find(q => q.id === x), top = Object.entries(p.votes).sort((a, b) => b[1].length - a[1].length)[0][0];
+    p.time = top; p.when = top; p.booked = true; p.log.push(`Стол забронирован на ${top}${p.deposit ? ' · депозит ' + fmt(2000) : ''}`); render(); toast('Стол забронирован');
+    if (p.deposit) p.people.filter(f => f !== 'me').forEach((f, i) => later(1600 + i * 1200, () => { p.paid[f] = true; p.log.push(`${first(f)} скинул${['Маша','Ольга','Катя'].includes(first(f)) ? 'а' : ''} ${fmt(2000 / p.people.length)} на депозит`); }));
+  },
+  payDep(x){ const p = S.plans.find(q => q.id === x); p.paid.me = true; p.log.push(`Вы скинули ${fmt(2000 / p.people.length)} на депозит`); render(); toast('Ваша часть депозита оплачена'); },
+  plan(x){ goPage('plan', x); },
+  tripPay(x){ const p = S.plans.find(q => q.id === x); p.paid.me = true; render(); toast('Вы скинулись · все в сборе'); },
+  joinAlex(){ S.sd.joinedAlex = true; render(); toast('Алексей получит уведомление'); },
+  // долги
+  remind(x){ const d = S.owed.find(o => o.id === x); d.rem = 'Напомнили только что'; render(); toast(`${first(d.who)} получил напоминание`); },
+  lend(){ S.sd = {}; S.sheet = 'lend'; render(); },
+  lWho(x){ S.sd.who = x; render(); }, lAmt(x){ S.sd.a = +x; render(); }, lDue(x){ S.sd.due = x; render(); },
+  lendGo(){ const d = S.sd; S.owed.unshift({id:'d' + Date.now(), who:d.who, a:d.a, why:'Одолжили через Покупки', due:d.due, rem:'Напомним за день до срока'}); closeSheet(); toast(`Перевели ${fmt(d.a)} · ${first(d.who)} увидит срок возврата`); },
+  repay(x){ S.sd = {id:x}; S.sheet = 'repay'; render(); },
+  repayGo(x){ const d = S.owe.find(o => o.id === x); S.owe = S.owe.filter(o => o.id !== x); closeSheet(); toast(`Долг ${first(d.who) === 'Маша' ? 'Маше' : first(d.who)} закрыт`); },
+  // сборы
+  fund(x){ goPage('fund', x); },
+  report(){ S.sheet = 'report'; render(); },
+  donate(x){ S.sd = {id:x}; S.sheet = 'donate'; render(); },
+  dAmt(x){ S.sd.a = +x; render(); },
+  donGo(){ const f = S.funds.find(x => x.id === S.sd.id); f.mine += S.sd.a; f.got += S.sd.a; const a = S.sd.a; closeSheet(); toast(f.pub ? `Спасибо! ${fmt(a)} ушли в сбор` : `Вы скинулись на ${fmt(a)}`); },
+  newFund(){ S.sd = {pub:false}; S.sheet = 'newFund'; render(); },
+  fGoal(x){ S.sd.goal = +x; render(); }, fPub(x){ S.sd.pub = x === '1'; render(); },
+  fundGo(){ const d = S.sd; S.funds.unshift({id:'f' + Date.now(), title:(d.title || '').trim() || 'Новый сбор', org:'me', goal:d.goal, got:0, pub:d.pub, em:d.pub ? '🤝' : '🎉', members:[], donors:0, mine:0}); closeSheet(); toast(d.pub ? 'Сбор отправлен на проверку' : 'Сбор создан · позовите друзей'); },
+  closeSheet(){ closeSheet(); },
+};
+function fixRound(){ const b = S.bill, tot = billTotal(), s = b.people.reduce((a, p) => a + (+b.sums[p] || 0), 0); b.sums[b.people[0]] += tot - s; }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  if (el.tagName === 'A') return;
+  const f = A[el.dataset.a]; if (f){ e.preventDefault(); f(el.dataset.x, el, e); }
+});
+document.addEventListener('input', e => {
+  const id = e.target.id, v = e.target.value;
+  if (id === 'rtext') S.sd.t = v;
+  if (id === 'pTitle' && S.draft) S.draft.title = v;
+  if (id === 'fTitle') S.sd.title = v;
+  if (id.startsWith('sum_')){
+    const c = v.replace(/\D/g, '').slice(0, 6); if (c !== v) e.target.value = c;
+    S.bill.sums[id.slice(4)] = +c || 0;
+    const tot = billTotal(), s = S.bill.people.reduce((a, p) => a + (+S.bill.sums[p] || 0), 0), diff = tot - s;
+    const h = document.getElementById('sumHint'); if (h){ h.textContent = diff ? (diff > 0 ? 'Не распределено ' + fmt(diff) : 'Лишние ' + fmt(-diff)) : 'Всё распределено ✓'; h.style.color = diff ? 'var(--red)' : ''; }
+    const btn = document.querySelector('[data-a="send"]'); if (btn) btn.disabled = !!diff;
+  }
+  if (e.target.dataset.a === 'st') return;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ if (S.sheet) closeSheet(); else if (S.stack.length) back(); }
+});
+// кнопки, которые обёрнуты в div с data-a (переключатели), — доступны с клавиатуры
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('div[data-a]')){ e.preventDefault(); e.target.click(); } });
+
+render();
+</script>
+</body>
+</html>

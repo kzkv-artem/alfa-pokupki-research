@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Покупки — прототип для тестирования</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F4F2; --screen:#FFFFFF; --surface:#F1F1EE; --line:#E5E5E0; --ink:#0A0A0A; --muted:#74746D;
+  --red:#EF3124; --green:#17924F; --frame:#0A0A0A; --scrim:rgba(10,10,10,.38);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  height:100%;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121211; --screen:#1B1B1A; --surface:#262624; --line:#32322F; --ink:#F3F3F0; --muted:#9C9C95; --frame:#000; --scrim:rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121211; --screen:#1B1B1A; --surface:#262624; --line:#32322F; --ink:#F3F3F0; --muted:#9C9C95; --frame:#000; --scrim:rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button:disabled{cursor:default}
+
+.page{min-height:100%;display:grid;grid-template-columns:minmax(280px,400px) auto;gap:80px;justify-content:center;align-items:center;padding:24px}
+
+/* side panel */
+.side .brand{margin-bottom:40px}
+.side h1{font-size:46px;line-height:1.02;letter-spacing:-.025em;font-weight:700;margin:0 0 20px}
+.side p{color:var(--muted);margin:0 0 36px;max-width:36ch}
+.stages{list-style:none;margin:0 0 36px;padding:0;border-top:1px solid var(--line)}
+.stages li{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.stages .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--surface);color:var(--muted)}
+.stages li.now .n{background:var(--red);color:#fff}
+.stages li.done .n{background:var(--ink);color:var(--screen)}
+.stages .t{font-weight:600}
+.stages .s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stages li.done .s{color:var(--ink);font-weight:600}
+.side h2{font-size:15px;margin:0 0 10px;font-weight:600}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;color:var(--muted);font-size:14px}
+.checks li::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:5px;border:1.5px solid var(--line)}
+.checks li.ok{color:var(--ink)}
+.checks li.ok::before{background:var(--red);border-color:var(--red);box-shadow:inset 0 0 0 3px var(--screen)}
+
+/* device */
+.device{position:relative;width:390px;height:min(844px,calc(100vh - 48px));border:11px solid var(--frame);border-radius:56px;background:var(--screen);overflow:hidden;box-shadow:0 40px 90px -40px rgba(20,20,10,.45)}
+@media (max-width:899px){
+  .page{display:block;padding:0;height:100%}
+  .side{display:none}
+  .device{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--screen)}
+.appbar{display:flex;align-items:center;gap:10px;min-height:56px;padding:22px 16px 8px}
+@media (max-width:899px){.appbar{padding-top:10px}}
+.appbar h3{margin:0;font-size:17px;font-weight:600;flex:1}
+.iconbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface);flex:none}
+.brand{display:flex;gap:9px;align-items:center;font-weight:700;font-size:17px;flex:1}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px}
+.brand small{font-weight:500;color:var(--muted);font-size:12px;margin-left:2px}
+
+.task{margin:0 12px 6px;padding:10px 12px;border-radius:14px;background:var(--surface);display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.3;width:calc(100% - 24px)}
+.task .stg{flex:none;color:var(--muted)}
+.task .tt{flex:1;font-weight:500}
+.task .cnt{flex:none;font-variant-numeric:tabular-nums;color:var(--muted)}
+.task.ready{background:var(--red);color:#fff;font-weight:600;justify-content:center;padding:13px 12px;font-size:14px}
+
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 16px 24px;-webkit-overflow-scrolling:touch}
+.actions{padding:10px 16px 16px;border-top:1px solid var(--line);display:grid;gap:8px;background:var(--screen)}
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:8px 6px 12px;background:var(--screen)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);position:relative;padding:2px 0}
+.tab.on{color:var(--ink);font-weight:600}
+.tab .dot{position:absolute;top:0;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--red)}
+
+.btn{display:block;width:100%;padding:15px 16px;border-radius:14px;font-weight:600;text-align:center;font-size:15px}
+.btn.primary{background:var(--red);color:#fff}
+.btn.dark{background:var(--ink);color:var(--screen)}
+.btn.secondary{background:var(--surface)}
+.btn.ghost{padding:10px;color:var(--muted);font-weight:500}
+.btn:disabled{opacity:.35}
+
+/* feed */
+.feedhead{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0 2px}
+.feedhead h2{font-size:26px;letter-spacing:-.02em;margin:0;font-weight:700}
+.feedhead span{font-size:13px;color:var(--muted)}
+.post{padding:16px 0;border-bottom:1px solid var(--line)}
+.who{display:flex;gap:10px;align-items:center}
+.who .meta{flex:1;min-width:0;font-size:14px;line-height:1.3}
+.who .meta b{font-weight:600}
+.who .meta .sub{color:var(--muted);font-size:12px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#1B1B1B;line-height:1}
+.ptext{margin:10px 0 0;font-size:15px}
+.stars{color:var(--red);letter-spacing:1px;font-size:13px}
+.pstrip{display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 12px 8px 8px;border-radius:16px;background:var(--surface);width:100%}
+.pstrip .info{flex:1;min-width:0;line-height:1.25}
+.pstrip .info b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstrip .info span{font-size:12px;color:var(--muted)}
+.pstrip .amt{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.pstrip .amt.hidden{font-weight:500;color:var(--muted);font-size:12px}
+.tile{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px}
+.splitline{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}
+.stack{display:flex}
+.stack .av{width:22px;height:22px;font-size:9px;border:2px solid var(--screen);margin-left:-6px}
+.stack .av:first-child{margin-left:0}
+.reacts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.rx{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums;display:inline-flex;gap:5px;align-items:center}
+.rx.mine{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--surface);font-size:11px;color:var(--muted);margin-left:6px;vertical-align:1px}
+
+/* bill */
+.billhead{display:flex;gap:12px;align-items:center;margin:4px 0 18px}
+.billhead .tile{width:56px;height:56px;border-radius:16px;font-size:28px}
+.billhead b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.billhead span{color:var(--muted);font-size:13px}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.items li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.items .q{color:var(--muted)}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 4px}
+.total span{color:var(--muted)}
+.total b{font-size:28px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cardrow{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding:12px 14px;border-radius:14px;background:var(--surface);font-size:14px}
+.cardrow i{font-style:normal;color:var(--muted)}
+.minicard{width:34px;height:22px;border-radius:5px;background:var(--red);display:inline-block;vertical-align:middle;margin-right:8px}
+
+.paid{text-align:center;padding:36px 4px 8px}
+.paid .ok{width:76px;height:76px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 18px}
+.paid h2{margin:0;font-size:15px;font-weight:500;color:var(--muted)}
+.paid .sum{font-size:40px;font-weight:700;letter-spacing:-.03em;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.paid p{color:var(--muted);font-size:14px;max-width:30ch;margin:14px auto 0}
+
+/* compose */
+.field{display:block;width:100%;min-height:96px;border:0;border-radius:16px;background:var(--surface);padding:12px 14px;font:inherit;color:inherit;resize:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px}
+.chip.on{background:var(--ink);color:var(--screen);border-color:var(--ink)}
+.lbl{font-size:13px;color:var(--muted);margin:22px 0 8px}
+.starpick{display:flex;gap:6px}
+.starpick button{font-size:28px;line-height:1;color:var(--line)}
+.starpick button.on{color:var(--red)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;gap:12px}
+.row small{display:block;color:var(--muted);font-size:12px}
+.switch{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--green)}
+.switch.on::after{transform:translateX(18px)}
+.seg{display:flex;background:var(--surface);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:8px 10px;border-radius:9px;font-size:13px;font-weight:500;text-align:center;color:var(--muted)}
+.seg button.on{background:var(--screen);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* split */
+.friends{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line);font-size:13px}
+.fchip .av{width:26px;height:26px;font-size:10px}
+.fchip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.shares{margin-top:6px}
+.shares .row b{font-variant-numeric:tabular-nums}
+.who-in{display:flex;gap:4px;margin-top:6px}
+.who-in button .av{width:26px;height:26px;font-size:10px;opacity:.28;transition:opacity .12s}
+.who-in button.on .av{opacity:1}
+.irow{padding:12px 0;border-bottom:1px solid var(--line)}
+.irow .top{display:flex;justify-content:space-between;font-size:14px;gap:10px}
+.irow .top span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;border-radius:999px;background:var(--surface);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .4s}
+.st{font-size:12px;padding:4px 10px;border-radius:999px;font-weight:600;white-space:nowrap}
+.st.paid{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.st.wait{background:var(--surface);color:var(--muted)}
+.st.remind{background:var(--ink);color:var(--screen)}
+
+/* place */
+.phero{border-radius:22px;height:150px;display:grid;place-items:center;font-size:64px;margin:4px 0 16px}
+.place h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.place .addr{color:var(--muted);font-size:14px;margin-top:2px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:16px;overflow:hidden;margin:16px 0}
+.facts div{background:var(--surface);padding:12px 14px}
+.facts span{display:block;font-size:12px;color:var(--muted)}
+.facts b{font-size:16px;font-variant-numeric:tabular-nums}
+
+/* profile */
+.me{display:flex;gap:14px;align-items:center;margin:6px 0 16px}
+.me .av{width:58px;height:58px;font-size:20px}
+.me b{font-size:20px;display:block}
+.me span{color:var(--muted);font-size:13px}
+.empty{padding:28px 8px;text-align:center;color:var(--muted);font-size:14px}
+
+/* sheets */
+.scrim{position:absolute;inset:0;background:var(--scrim);display:flex;align-items:flex-end;z-index:5}
+.sheet{width:100%;max-height:94%;overflow-y:auto;background:var(--screen);border-radius:26px 26px 0 0;padding:22px 18px 20px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 8px;font-size:22px;line-height:1.15;letter-spacing:-.02em}
+.sheet p{margin:0 0 18px;color:var(--muted);font-size:14px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sc{height:52px;border-radius:14px;background:var(--surface);font-weight:700;font-size:19px;text-align:center;font-variant-numeric:tabular-nums;position:relative}
+.sc.prev{box-shadow:inset 0 0 0 2px var(--ink)}
+.sc.sel{background:var(--red);color:#fff;box-shadow:none}
+.scale-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:8px 2px 0}
+.delta{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:var(--surface);font-weight:600;font-size:15px;min-height:46px}
+.delta.up{color:var(--green)}
+.delta.down{color:var(--red)}
+.sheet .field{min-height:72px;margin-top:6px}
+.sheet .btn{margin-top:16px}
+.feat{list-style:none;margin:0 0 4px;padding:0}
+.feat li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:10px}
+.feat li span{color:var(--muted);font-variant-numeric:tabular-nums}
+.res{list-style:none;margin:0;padding:0}
+.res li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.res b{font-size:24px;font-variant-numeric:tabular-nums;grid-row:span 2;align-self:center}
+.res .c{font-size:13px;color:var(--muted)}
+
+.intro{padding:20px 4px 0}
+.intro .big{font-size:38px;line-height:1.02;letter-spacing:-.03em;font-weight:700;margin:24px 0 16px}
+.intro p{color:var(--muted);margin:0 0 22px}
+.intro ol{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.intro ol li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.intro ol li span{color:var(--muted);font-variant-numeric:tabular-nums;width:18px}
+
+.toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,10px);background:var(--ink);color:var(--screen);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="side" id="side"></aside>
+  <div class="device"><div class="app" id="app"></div></div>
+</div>
+
+<script>
+/* ---------- данные ---------- */
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/\s/g,'\u00a0') + '\u00a0₽';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const PEOPLE = {
+  me:    {n:'Вы', c:'#EF3124', t:'#fff'},
+  masha: {n:'Маша Ветрова', c:'#F3B8A8'},
+  dima:  {n:'Дима Ким', c:'#A9C7F0'},
+  liza:  {n:'Лиза Орлова', c:'#C9B6E8'},
+  artur: {n:'Артур Сафин', c:'#9FD4B7'},
+  katya: {n:'Катя Белова', c:'#F2D27C'}
+};
+const FRIENDS = ['masha','dima','liza','artur','katya'];
+const first = id => id === 'me' ? 'Вы' : PEOPLE[id].n.split(' ')[0];
+const initials = id => id === 'me' ? 'Я' : PEOPLE[id].n.split(' ').map(w => w[0]).join('');
+const av = id => `<span class="av" style="background:${PEOPLE[id].c};color:${PEOPLE[id].t || '#1B1B1B'}">${initials(id)}</span>`;
+
+const PLACES = {
+  hv:     {n:'Хачапури и вино', k:'Грузинская кухня', a:'ул. Рубинштейна, 38', e:'🫓', c:'#F6E3C9'},
+  bk:     {n:'Бекицер', k:'Израильская кухня', a:'ул. Рубинштейна, 40', e:'🧆', c:'#E1EDD5'},
+  zerno:  {n:'Кофейня «Зерно»', k:'Кофейня', a:'Литейный пр., 51', e:'☕', c:'#EADFD6'},
+  iono:   {n:'Ионотека', k:'Концертный клуб', a:'Лиговский пр., 50', e:'🎸', c:'#DCE1F2'},
+  vyborg: {n:'Выборгский замок', k:'Поездка на выходные', a:'Выборг, Замковый остров', e:'🏰', c:'#E6E1F0'},
+  phali:  {n:'Пхали-Хинкали', k:'Грузинская кухня', a:'Большая Морская, 27', e:'🥟', c:'#F3DCD6'}
+};
+
+const BILLS = {
+  hv: {place:'hv', no:'Счёт №4127, стол 6', items:[
+    {n:'Хачапури по-аджарски', q:1, p:690},
+    {n:'Хинкали с говядиной', q:6, p:95},
+    {n:'Пхали ассорти', q:1, p:520},
+    {n:'Лобио в горшочке', q:1, p:450},
+    {n:'Саперави, бокал', q:2, p:480},
+    {n:'Тархун', q:1, p:290}
+  ]},
+  bk: {place:'bk', no:'Счёт №0912, стол 3', items:[
+    {n:'Хумус с говядиной', q:1, p:590},
+    {n:'Шакшука', q:1, p:520},
+    {n:'Фалафель-сет', q:1, p:640},
+    {n:'Сабих', q:1, p:480},
+    {n:'Лимонад', q:3, p:250}
+  ]}
+};
+const billTotal = key => BILLS[key].items.reduce((s, i) => s + i.q * i.p, 0);
+
+/* Этапы теста. Новые функции со слайда добавляются сюда отдельными объектами. */
+const STAGES = [
+  {
+    id:'feed', title:'Лента покупок и мест', bill:'hv',
+    intro:'Оплачиваете счёт и делитесь покупкой в ленте друзей. В ленте видно, куда ходят друзья, что они советуют и сколько это стоит.',
+    tasks:[
+      {k:'paid', t:'Оплатите счёт в «Хачапури и вино»'},
+      {k:'published', t:'Поделитесь покупкой в ленте'},
+      {k:'reacted', t:'Отреагируйте на покупку друга'},
+      {k:'place', t:'Откройте карточку места из ленты'}
+    ]
+  },
+  {
+    id:'split', title:'Разделить счёт', bill:'bk',
+    intro:'Вы ужинаете с друзьями в «Бекицере». После оплаты счёт можно разделить поровну или по позициям, отправить друзьям запросы и опубликовать в ленте, с кем вы были.',
+    tasks:[
+      {k:'paid', t:'Оплатите счёт в «Бекицере»'},
+      {k:'split_sent', t:'Разделите счёт с друзьями'},
+      {k:'reminded', t:'Напомните тому, кто ещё не перевёл'},
+      {k:'published_split', t:'Опубликуйте разделённый счёт в ленте'}
+    ]
+  }
+];
+
+const seedPosts = () => [
+  {id:'p1', who:'masha', place:'zerno', text:'Нашла идеальный флэт уайт. Теперь пишу диплом только здесь', amount:420, show:true, time:'12 мин', stars:5, reacts:{'☕':3,'❤️':2}},
+  {id:'p2', who:'dima', place:'iono', text:'Кто не пришёл, много потерял', amount:7200, show:true, time:'2 ч', reacts:{'🔥':6}, split:['liza','artur','katya']},
+  {id:'p3', who:'liza', place:'vyborg', text:'Электричка, крепость, пирожки. Повторяем в ноябре', amount:5300, show:true, time:'вчера', stars:5, reacts:{'❤️':4,'🤤':1}, split:['masha']},
+  {id:'p4', who:'artur', place:'phali', text:'Хинкали по средам — лучшая традиция', amount:null, show:false, time:'вчера', stars:4, reacts:{'🤤':5}},
+  {id:'p5', who:'katya', place:'hv', text:'Аджарули огромный, берите один на двоих', amount:1240, show:true, time:'3 дня', stars:4, reacts:{'❤️':2}}
+];
+const RX = ['❤️','🔥','😂','🤤'];
+
+/* ---------- состояние ---------- */
+let S;
+function reset(){
+  S = {
+    started:false, stage:0, view:'intro', back:null, placeId:null,
+    done:new Set(), posts:seedPosts(), mine:{}, saved:new Set(),
+    bill:null, split:null, compose:null, sheet:null,
+    rating:{v:null, c:''}, results:[]
+  };
+}
+reset();
+
+const stage = () => STAGES[S.stage];
+const isDone = k => S.done.has(S.stage + ':' + k);
+function done(k){
+  if (!stage().tasks.some(t => t.k === k) || isDone(k)) return;
+  S.done.add(S.stage + ':' + k);
+}
+const stageComplete = () => stage().tasks.every(t => isDone(t.k));
+const rated = () => S.results.length > S.stage;
+const lastScore = () => S.results.length ? S.results[S.results.length - 1].score : null;
+
+function startStage(i){
+  S.stage = i; S.started = true;
+  S.bill = {key:STAGES[i].bill, paid:false, shared:false};
+  S.split = null; S.compose = null; S.sheet = null; S.placeId = null;
+  S.view = 'bill';
+  render();
+}
+
+/* ---------- экраны ---------- */
+const ICON = {
+  feed:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/></svg>',
+  bill:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  me:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  check:'<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+
+function postHTML(p){
+  const pl = PLACES[p.place];
+  const name = p.who === 'me' ? 'Вы' : esc(PEOPLE[p.who].n);
+  const keys = [...new Set([...Object.keys(p.reacts), ...RX])];
+  const rx = keys.map(e => {
+    const n = (p.reacts[e] || 0) + (S.mine[p.id] === e ? 1 : 0);
+    return `<button class="rx ${S.mine[p.id] === e ? 'mine' : ''}" data-a="react" data-x="${p.id}|${e}" aria-label="Реакция ${e}">${e}${n ? `<span>${n}</span>` : ''}</button>`;
+  }).join('');
+  const split = (p.split && S.stage >= 1) ? `<div class="splitline"><span class="stack">${av(p.who)}${p.split.map(av).join('')}</span>Счёт разделили на ${p.split.length + 1}</div>` : '';
+  return `<article class="post">
+    <div class="who">${av(p.who)}<div class="meta"><b>${name}</b>${p.private ? '<span class="tag">Только вы</span>' : ''}<div class="sub">${esc(p.time)}${p.stars ? ` <span class="stars">${'★'.repeat(p.stars)}</span>` : ''}</div></div></div>
+    ${p.text ? `<p class="ptext">${esc(p.text)}</p>` : ''}
+    <button class="pstrip" data-a="place" data-x="${p.place}">
+      <span class="tile" style="background:${pl.c}">${pl.e}</span>
+      <span class="info"><b>${esc(pl.n)}</b><span>${esc(pl.k)}</span></span>
+      ${p.show && p.amount ? `<span class="amt">${fmt(p.amount)}</span>` : '<span class="amt hidden">сумма скрыта</span>'}
+    </button>
+    ${split}
+    <div class="reacts">${rx}</div>
+  </article>`;
+}
+
+const SCREENS = {
+  intro(){
+    return {noBar:true, body:`<div class="intro">
+      <div class="brand"><span class="mark">А</span>Покупки<small>прототип</small></div>
+      <div class="big">У каждой покупки есть история</div>
+      <p>Это прототип нового раздела в банковском приложении. Деньги не списываются. На каждом этапе выполните задания, а потом оцените механику.</p>
+      <ol>${STAGES.map((s, i) => `<li><span>${i + 1}</span>${esc(s.title)}</li>`).join('')}</ol>
+    </div>`, actions:`<button class="btn primary" data-a="start">Начать</button>`};
+  },
+
+  feed(){
+    const posts = S.posts.map(postHTML).join('');
+    return {brand:true, tabs:'feed', body:`<div class="feedhead"><h2>Лента</h2><span>друзья</span></div>${posts}`};
+  },
+
+  bill(){
+    if (!S.bill) return {brand:true, tabs:'bill', body:`<div class="empty">Новых счетов нет</div>`};
+    const b = BILLS[S.bill.key], pl = PLACES[b.place], t = billTotal(S.bill.key);
+    return {title:'Оплата по QR', tabs:'bill', body:`
+      <div class="billhead"><span class="tile" style="background:${pl.c}">${pl.e}</span><div><b>${esc(pl.n)}</b><span>${esc(b.no)}</span></div></div>
+      <ul class="items">${b.items.map(i => `<li><span>${esc(i.n)} ${i.q > 1 ? `<span class="q">× ${i.q}</span>` : ''}</span><span>${fmt(i.q * i.p)}</span></li>`).join('')}</ul>
+      <div class="total"><span>Итого</span><b>${fmt(t)}</b></div>
+      <div class="cardrow"><span><span class="minicard"></span>Альфа-Карта</span><i>Изменить</i></div>`,
+      actions:`<button class="btn primary" data-a="pay">Оплатить ${fmt(t)}</button>`};
+  },
+
+  paid(){
+    const b = BILLS[S.bill.key], pl = PLACES[b.place];
+    const canSplit = S.stage >= 1;
+    let acts;
+    if (S.bill.shared) acts = `<button class="btn secondary" data-a="tab" data-x="feed">Открыть ленту</button>`;
+    else if (canSplit) acts = `<button class="btn primary" data-a="openSplit">Разделить счёт</button><button class="btn secondary" data-a="share">Поделиться в ленте</button>`;
+    else acts = `<button class="btn primary" data-a="share">Поделиться в ленте</button><button class="btn ghost" data-a="tab" data-x="feed">Не сейчас</button>`;
+    return {title:'', tabs:'bill', body:`<div class="paid">
+      <div class="ok">${ICON.check}</div>
+      <h2>Оплачено в «${esc(pl.n)}»</h2>
+      <div class="sum">${fmt(billTotal(S.bill.key))}</div>
+      <p>${S.bill.shared ? 'Покупка уже в ленте.' : canSplit ? 'Если вы были не одни, разделите счёт: друзья получат запрос и переведут свою часть.' : 'Покажите друзьям, где вы были. Сумму можно скрыть.'}</p>
+    </div>`, actions:acts};
+  },
+
+  compose(){
+    const b = BILLS[S.bill.key], pl = PLACES[b.place], c = S.compose;
+    const withSplit = S.split && S.split.sent;
+    const chips = ['Вернусь ещё','Советую','Очень вкусно','Дорого, но стоит','Лучше с компанией'];
+    return {title:'Новая публикация', back:'paid', body:`
+      <div class="pstrip" style="margin:0 0 14px"><span class="tile" style="background:${pl.c}">${pl.e}</span><span class="info"><b>${esc(pl.n)}</b><span>${esc(pl.k)}</span></span><span class="amt ${c.show ? '' : 'hidden'}">${c.show ? fmt(billTotal(S.bill.key)) : 'сумма скрыта'}</span></div>
+      ${withSplit ? `<div class="splitline" style="margin:0 0 14px"><span class="stack">${av('me')}${S.split.friends.map(av).join('')}</span>С вами: ${S.split.friends.map(first).join(', ')}</div>` : ''}
+      <textarea class="field" id="ctext" placeholder="Как всё прошло?" aria-label="Текст публикации">${esc(c.text)}</textarea>
+      <div class="chips">${chips.map(ch => `<button class="chip" data-a="chip" data-x="${ch}">${ch}</button>`).join('')}</div>
+      <div class="lbl">Оцените место</div>
+      <div class="starpick">${[1,2,3,4,5].map(n => `<button class="${n <= c.stars ? 'on' : ''}" data-a="star" data-x="${n}" aria-label="${n} из 5">★</button>`).join('')}</div>
+      <div class="lbl">Приватность</div>
+      <button class="row" style="width:100%" data-a="toggleShow"><span>Показывать сумму<small>Друзья увидят, сколько стоил ${withSplit ? 'весь счёт' : 'счёт'}</small></span><span class="switch ${c.show ? 'on' : ''}"></span></button>
+      <div class="row" style="border:0"><span>Кто увидит</span></div>
+      <div class="seg"><button class="${c.aud === 'friends' ? 'on' : ''}" data-a="aud" data-x="friends">Друзья</button><button class="${c.aud === 'me' ? 'on' : ''}" data-a="aud" data-x="me">Только я</button></div>`,
+      actions:`<button class="btn primary" data-a="publish">Опубликовать</button>`};
+  },
+
+  split(){
+    const sp = S.split, t = billTotal(S.bill.key), ppl = ['me', ...sp.friends];
+    const sh = shares();
+    const fromFriends = sp.friends.reduce((s, f) => s + sh[f], 0);
+    let lines;
+    if (sp.mode === 'equal'){
+      lines = `<div class="shares">${ppl.map(p => `<div class="row"><span style="display:flex;gap:10px;align-items:center">${av(p)}${p === 'me' ? 'Вы' : esc(PEOPLE[p].n)}</span><b>${fmt(sh[p])}</b></div>`).join('')}</div>`;
+    } else {
+      lines = BILLS[S.bill.key].items.map((it, i) => {
+        const set = sp.assign[i] || ppl;
+        return `<div class="irow"><div class="top"><span>${esc(it.n)}${it.q > 1 ? ` <span class="q" style="color:var(--muted)">× ${it.q}</span>` : ''}</span><span>${fmt(it.q * it.p)}</span></div>
+          <div class="who-in">${ppl.map(p => `<button class="${set.includes(p) ? 'on' : ''}" data-a="assign" data-x="${i}|${p}" aria-label="${first(p)}">${av(p)}</button>`).join('')}</div></div>`;
+      }).join('') + `<div class="shares" style="margin-top:12px">${ppl.map(p => `<div class="row"><span>${p === 'me' ? 'Ваша часть' : esc(PEOPLE[p].n)}</span><b>${fmt(sh[p])}</b></div>`).join('')}</div>`;
+    }
+    return {title:'Разделить счёт', back:'paid', body:`
+      <div class="total" style="padding-top:4px"><span>Счёт в «${esc(PLACES[BILLS[S.bill.key].place].n)}»</span><b style="font-size:22px">${fmt(t)}</b></div>
+      <div class="lbl">Кто был с вами</div>
+      <div class="friends">${FRIENDS.map(f => `<button class="fchip ${sp.friends.includes(f) ? 'on' : ''}" data-a="friend" data-x="${f}">${av(f)}${first(f)}</button>`).join('')}</div>
+      ${sp.friends.length ? `<div class="lbl">Как делим</div>
+      <div class="seg"><button class="${sp.mode === 'equal' ? 'on' : ''}" data-a="mode" data-x="equal">Поровну</button><button class="${sp.mode === 'items' ? 'on' : ''}" data-a="mode" data-x="items">По позициям</button></div>
+      ${sp.mode === 'items' ? '<div class="lbl" style="margin-top:14px">Отметьте, кто что ел</div>' : ''}
+      ${lines}` : '<div class="empty">Выберите друзей, с которыми были</div>'}`,
+      actions:`<button class="btn primary" data-a="sendSplit" ${sp.friends.length ? '' : 'disabled'}>${sp.friends.length ? `Запросить ${fmt(fromFriends)}` : 'Выберите друзей'}</button>`};
+  },
+
+  splitStatus(){
+    const sp = S.split, sh = shares();
+    const total = sp.friends.reduce((s, f) => s + sh[f], 0);
+    const got = sp.friends.filter(f => sp.status[f] === 'paid').reduce((s, f) => s + sh[f], 0);
+    const rows = sp.friends.map(f => {
+      const st = sp.status[f];
+      const right = st === 'paid' ? '<span class="st paid">Перевод получен</span>'
+        : sp.reminded[f] ? '<span class="st wait">Напомнили</span>'
+        : `<button class="st remind" data-a="remind" data-x="${f}">Напомнить</button>`;
+      return `<div class="row"><span style="display:flex;gap:10px;align-items:center">${av(f)}<span>${esc(PEOPLE[f].n)}<small>${fmt(sh[f])}</small></span></span>${right}</div>`;
+    }).join('');
+    return {title:'Запросы отправлены', tabs:'bill', body:`
+      <div class="total" style="padding-top:4px"><span>Вернулось</span><b style="font-size:24px">${fmt(got)} <span style="font-size:15px;color:var(--muted);font-weight:500">из ${fmt(total)}</span></b></div>
+      <div class="bar"><i style="width:${total ? got / total * 100 : 0}%"></i></div>
+      ${rows}`,
+      actions: S.bill.shared ? `<button class="btn secondary" data-a="tab" data-x="feed">Открыть ленту</button>` : `<button class="btn primary" data-a="share">Поделиться в ленте</button>`};
+  },
+
+  place(){
+    const pl = PLACES[S.placeId];
+    const here = S.posts.filter(p => p.place === S.placeId);
+    const ppl = [...new Set(here.map(p => p.who))];
+    const amts = here.filter(p => p.amount).map(p => p.split ? p.amount / (p.split.length + 1) : p.amount);
+    const avg = amts.length ? amts.reduce((a, b) => a + b, 0) / amts.length : null;
+    const saved = S.saved.has(S.placeId);
+    return {title:'', back:S.back || 'feed', tabs:S.back === 'me' ? 'me' : 'feed', body:`<div class="place">
+      <div class="phero" style="background:${pl.c}">${pl.e}</div>
+      <h2>${esc(pl.n)}</h2>
+      <div class="addr">${esc(pl.k)}, ${esc(pl.a)}</div>
+      <div class="facts">
+        <div><span>Были друзья</span><b style="display:flex;align-items:center;gap:8px;margin-top:2px"><span class="stack">${ppl.map(av).join('')}</span>${ppl.length}</b></div>
+        <div><span>Чек на человека</span><b>${avg ? '≈ ' + fmt(avg) : 'нет данных'}</b></div>
+      </div>
+      <button class="btn ${saved ? 'secondary' : 'dark'}" data-a="save" data-x="${S.placeId}">${saved ? 'В списке «Хочу сходить»' : 'Хочу сходить'}</button>
+      <div class="lbl" style="margin-top:26px">Покупки друзей здесь</div>
+      ${here.map(postHTML).join('')}
+    </div>`};
+  },
+
+  me(){
+    const mine = S.posts.filter(p => p.who === 'me');
+    const places = new Set(mine.map(p => p.place));
+    return {brand:true, tabs:'me', body:`
+      <div class="me">${av('me')}<div><b>Вы</b><span>${mine.length} публикаций, ${places.size} мест</span></div></div>
+      <div class="lbl">Хочу сходить</div>
+      ${S.saved.size ? [...S.saved].map(id => `<button class="pstrip" data-a="place" data-x="${id}"><span class="tile" style="background:${PLACES[id].c}">${PLACES[id].e}</span><span class="info"><b>${esc(PLACES[id].n)}</b><span>${esc(PLACES[id].k)}</span></span></button>`).join('') : '<div class="empty" style="padding:12px 0;text-align:left">Сохраняйте места из ленты, чтобы не потерять</div>'}
+      <div class="lbl">Ваши публикации</div>
+      ${mine.length ? mine.map(postHTML).join('') : '<div class="empty" style="padding:12px 0;text-align:left">Оплатите счёт и поделитесь им — покупка появится здесь</div>'}`};
+  }
+};
+
+function shares(){
+  const sp = S.split, ppl = ['me', ...sp.friends], res = {};
+  ppl.forEach(p => res[p] = 0);
+  const b = BILLS[S.bill.key];
+  if (sp.mode === 'equal'){
+    const t = billTotal(S.bill.key);
+    ppl.forEach(p => res[p] = t / ppl.length);
+  } else {
+    b.items.forEach((it, i) => {
+      let set = (sp.assign[i] || ppl).filter(p => ppl.includes(p));
+      if (!set.length) set = ['me'];
+      set.forEach(p => res[p] += it.q * it.p / set.length);
+    });
+  }
+  return res;
+}
+
+/* ---------- шторки: оценка, новая функция, итог ---------- */
+function sheetHTML(){
+  if (S.sheet === 'rate'){
+    const prev = lastScore(), v = S.rating.v, isFirst = prev === null;
+    let delta = '';
+    if (!isFirst && v !== null){
+      const d = v - prev;
+      delta = `<div class="delta ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? `Подняли бы на ${d}: ${prev} → ${v}` : d < 0 ? `Опустили бы на ${-d}: ${prev} → ${v}` : `Оставили бы ${prev}`}</div>`;
+    } else if (!isFirst){
+      delta = `<div class="delta" style="color:var(--muted);font-weight:500">Обведена ваша прошлая оценка</div>`;
+    }
+    return `<div class="sheet" role="dialog" aria-label="Оценка">
+      <h2>${isFirst ? 'Как вам такая механика?' : `С функцией «${esc(stage().title)}» вы бы подняли оценку или опустили?`}</h2>
+      <p>${isFirst ? 'Лента покупок и мест: оплатили, поделились, посмотрели, куда ходят друзья. Оцените от 1 до 10.' : `Вы поставили ${prev}. Выберите новую оценку продукта целиком. Если ничего не изменилось, оставьте ${prev}.`}</p>
+      <div class="scale">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="sc ${n === v ? 'sel' : ''} ${n === prev ? 'prev' : ''}" data-a="pick" data-x="${n}">${n}</button>`).join('')}</div>
+      <div class="scale-ends"><span>Совсем не нравится</span><span>Очень нравится</span></div>
+      ${delta}
+      <div class="lbl">Почему? Необязательно</div>
+      <textarea class="field" id="rtext" placeholder="Что понравилось или смутило">${esc(S.rating.c)}</textarea>
+      <button class="btn primary" data-a="submitRate" ${v === null ? 'disabled' : ''}>${S.stage + 1 < STAGES.length ? 'Дальше' : 'Завершить'}</button>
+    </div>`;
+  }
+  if (S.sheet === 'newfeature'){
+    const nx = STAGES[S.stage + 1];
+    return `<div class="sheet" role="dialog">
+      <p style="margin:0 0 6px">Этап ${S.stage + 2} из ${STAGES.length}, новая функция</p>
+      <h2>${esc(nx.title)}</h2>
+      <p>${esc(nx.intro)}</p>
+      <ul class="feat">${nx.tasks.map((t, i) => `<li><span>${i + 1}</span>${esc(t.t)}</li>`).join('')}</ul>
+      <button class="btn primary" data-a="nextStage">Попробовать</button>
+    </div>`;
+  }
+  if (S.sheet === 'final'){
+    return `<div class="sheet" role="dialog">
+      <h2>Спасибо, это всё</h2>
+      <p>Так менялась ваша оценка по мере добавления функций.</p>
+      <ul class="res">${S.results.map(r => `<li><span>${esc(r.stage)}${r.delta !== null ? ` <span class="tag">${r.delta > 0 ? '+' : ''}${r.delta}</span>` : ''}</span><b>${r.score}</b><span class="c">${r.comment ? esc(r.comment) : 'без комментария'}</span></li>`).join('')}</ul>
+      <button class="btn primary" data-a="copy">Скопировать ответы</button>
+      <button class="btn ghost" data-a="restart">Пройти заново</button>
+    </div>`;
+  }
+  return '';
+}
+
+/* ---------- отрисовка ---------- */
+let lastKey = '';
+function render(){
+  const app = document.getElementById('app');
+  const old = app.querySelector('.scroll');
+  const key = S.view + (S.placeId || '');
+  const top = old && key === lastKey ? old.scrollTop : 0;
+
+  const sc = SCREENS[S.view]();
+  let head = '';
+  if (!sc.noBar){
+    if (sc.back) head = `<header class="appbar"><button class="iconbtn" data-a="back" data-x="${sc.back}" aria-label="Назад">${ICON.back}</button><h3>${esc(sc.title || '')}</h3></header>`;
+    else if (sc.brand) head = `<header class="appbar"><div class="brand"><span class="mark">А</span>Покупки</div></header>`;
+    else head = `<header class="appbar"><h3>${esc(sc.title || '')}</h3></header>`;
+  }
+
+  let task = '';
+  if (S.started && !rated()){
+    const ts = stage().tasks, n = ts.filter(t => isDone(t.k)).length;
+    if (stageComplete()) task = `<button class="task ready" data-a="rate">Задания выполнены — оценить механику</button>`;
+    else {
+      const cur = ts.find(t => !isDone(t.k));
+      task = `<div class="task" role="status"><span class="stg">Этап ${S.stage + 1}/${STAGES.length}</span><span class="tt">${esc(cur.t)}</span><span class="cnt">${n}/${ts.length}</span></div>`;
+    }
+  }
+
+  const billDot = S.bill && (!S.bill.paid || !S.bill.shared);
+  const tabs = sc.tabs ? `<nav class="tabbar">
+    <button class="tab ${sc.tabs === 'feed' ? 'on' : ''}" data-a="tab" data-x="feed">${ICON.feed}Лента</button>
+    <button class="tab ${sc.tabs === 'bill' ? 'on' : ''}" data-a="tab" data-x="bill">${billDot ? '<span class="dot"></span>' : ''}${ICON.bill}Счёт</button>
+    <button class="tab ${sc.tabs === 'me' ? 'on' : ''}" data-a="tab" data-x="me">${ICON.me}Профиль</button>
+  </nav>` : '';
+
+  app.innerHTML = `${head}${task}<main class="scroll">${sc.body}</main>${sc.actions ? `<div class="actions">${sc.actions}</div>` : ''}${tabs}
+    ${S.sheet ? `<div class="scrim">${sheetHTML()}</div>` : ''}<div class="toast" id="toast"></div>`;
+
+  const nw = app.querySelector('.scroll');
+  if (nw) nw.scrollTop = top;
+  lastKey = key;
+  renderSide();
+}
+
+function renderSide(){
+  const side = document.getElementById('side');
+  const st = STAGES.map((s, i) => {
+    const r = S.results[i];
+    let cls = '', status = 'впереди';
+    if (r){ cls = 'done'; status = r.delta === null ? `оценка ${r.score}` : `${r.score} (${r.delta > 0 ? '+' : ''}${r.delta})`; }
+    else if (S.started && i === S.stage){ cls = 'now'; status = 'сейчас'; }
+    return `<li class="${cls}"><span class="n">${i + 1}</span><span class="t">${esc(s.title)}</span><span class="s">${status}</span></li>`;
+  }).join('');
+  const checks = S.started ? `<h2>Задания этапа</h2><ul class="checks">${stage().tasks.map(t => `<li class="${isDone(t.k) ? 'ok' : ''}">${esc(t.t)}</li>`).join('')}</ul>` : '';
+  side.innerHTML = `<div class="brand"><span class="mark">А</span>Покупки</div>
+    <h1>Покупки, которыми делятся с друзьями</h1>
+    <p>Прототип для тестирования. Пройдите задания в телефоне справа. После каждого этапа появится оценка от 1 до 10. Деньги не списываются.</p>
+    <ol class="stages">${st}</ol>${checks}`;
+}
+
+let toastT;
+function toast(msg){
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ---------- действия ---------- */
+function go(view, back){ S.back = back || null; S.view = view; render(); }
+
+const A = {
+  start(){ startStage(0); },
+  tab(x){
+    S.placeId = null; S.back = null;
+    if (x === 'bill'){
+      if (!S.bill) S.view = 'bill';
+      else if (!S.bill.paid) S.view = 'bill';
+      else if (S.split && S.split.sent) S.view = 'splitStatus';
+      else S.view = 'paid';
+    } else S.view = x;
+    render();
+  },
+  back(x){
+    if (x === 'paid' && S.split && S.split.sent) x = 'splitStatus';
+    S.placeId = null; S.view = x; S.back = null; render();
+  },
+  pay(){ S.bill.paid = true; done('paid'); S.view = 'paid'; render(); },
+  share(){ S.compose = {text:'', stars:0, show:true, aud:'friends'}; S.view = 'compose'; render(); },
+  chip(x){ const t = S.compose.text.trim(); S.compose.text = t ? `${t.replace(/[.!]$/,'')}. ${x}` : x; render(); },
+  star(x){ S.compose.stars = +x; render(); },
+  toggleShow(){ S.compose.show = !S.compose.show; render(); },
+  aud(x){ S.compose.aud = x; render(); },
+  publish(){
+    const c = S.compose, withSplit = S.split && S.split.sent;
+    S.posts.unshift({
+      id:'m' + Date.now(), who:'me', place:BILLS[S.bill.key].place, text:c.text.trim(),
+      amount:billTotal(S.bill.key), show:c.show, time:'только что', stars:c.stars || null,
+      reacts:{}, split: withSplit ? [...S.split.friends] : null, private: c.aud === 'me'
+    });
+    S.bill.shared = true;
+    done('published');
+    if (withSplit) done('published_split');
+    S.compose = null; S.view = 'feed'; lastKey = '';
+    render(); toast('Опубликовано');
+  },
+  react(x){
+    const [id, e] = x.split('|');
+    S.mine[id] = S.mine[id] === e ? undefined : e;
+    const p = S.posts.find(p => p.id === id);
+    if (p && p.who !== 'me' && S.mine[id]) done('reacted');
+    render();
+  },
+  place(x){ S.back = S.view === 'me' ? 'me' : 'feed'; S.placeId = x; S.view = 'place'; done('place'); render(); },
+  save(x){ if (S.saved.has(x)){ S.saved.delete(x); render(); } else { S.saved.add(x); render(); toast('Добавлено в «Хочу сходить»'); } },
+
+  openSplit(){ S.split = {friends:[], mode:'equal', assign:{}, sent:false, status:{}, reminded:{}}; S.view = 'split'; render(); },
+  friend(x){
+    const sp = S.split, i = sp.friends.indexOf(x);
+    if (i >= 0){ sp.friends.splice(i, 1); Object.values(sp.assign).forEach(a => { const j = a.indexOf(x); if (j >= 0) a.splice(j, 1); }); }
+    else { sp.friends.push(x); Object.values(sp.assign).forEach(a => a.push(x)); }
+    render();
+  },
+  mode(x){ S.split.mode = x; render(); },
+  assign(x){
+    const [i, p] = x.split('|'), sp = S.split, ppl = ['me', ...sp.friends];
+    const set = sp.assign[i] ? sp.assign[i] : (sp.assign[i] = [...ppl]);
+    const j = set.indexOf(p);
+    if (j >= 0){ if (set.length > 1) set.splice(j, 1); else toast('Кто-то должен заплатить за позицию'); }
+    else set.push(p);
+    render();
+  },
+  sendSplit(){
+    const sp = S.split; sp.sent = true;
+    sp.friends.forEach(f => sp.status[f] = 'wait');
+    done('split_sent');
+    const slow = sp.friends.length >= 2 ? 1 : 0;
+    sp.friends.forEach((f, i) => {
+      if (i === slow) return;
+      setTimeout(() => { sp.status[f] = 'paid'; if (S.view === 'splitStatus') render(); toast(`${first(f)} перевёл(а) ${fmt(shares()[f])}`); }, 1400 + i * 1200);
+    });
+    S.view = 'splitStatus'; render(); toast('Запросы отправлены');
+  },
+  remind(x){
+    const sp = S.split; sp.reminded[x] = true; done('reminded');
+    render(); toast(`Напомнили: ${first(x)}`);
+    setTimeout(() => { sp.status[x] = 'paid'; if (S.view === 'splitStatus') render(); toast(`${first(x)} перевёл(а) ${fmt(shares()[x])}`); }, 2600);
+  },
+
+  rate(){ S.rating = {v:null, c:''}; S.sheet = 'rate'; render(); },
+  pick(x){ S.rating.v = +x; render(); },
+  submitRate(){
+    const prev = lastScore(), v = S.rating.v;
+    S.results.push({stage:stage().title, score:v, delta: prev === null ? null : v - prev, comment:S.rating.c.trim()});
+    S.sheet = S.stage + 1 < STAGES.length ? 'newfeature' : 'final';
+    render();
+  },
+  nextStage(){ startStage(S.stage + 1); },
+  async copy(){
+    const txt = S.results.map(r => `${r.stage}: ${r.score}${r.delta !== null ? ` (${r.delta > 0 ? '+' : ''}${r.delta})` : ''}${r.comment ? ` — ${r.comment}` : ''}`).join('\n');
+    try { await navigator.clipboard.writeText(txt); toast('Ответы скопированы'); }
+    catch(e){ toast('Не получилось скопировать'); }
+  },
+  restart(){ reset(); lastKey = ''; render(); }
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  const f = A[b.dataset.a];
+  if (f) f(b.dataset.x, b);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'ctext' && S.compose) S.compose.text = e.target.value;
+  if (e.target.id === 'rtext') S.rating.c = e.target.value;
+});
+
+render();
+</script>
+</body>
+</html>

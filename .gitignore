@@ -1,0 +1,11 @@
+# данные респондентов и секреты не коммитим
+results.jsonl
+*.jsonl
+*.env
+.env*
+data/
+exports/
+yasen_*.xlsx
+*.zip
+__pycache__/
+.DS_Store

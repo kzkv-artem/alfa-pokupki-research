@@ -1,0 +1,2191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Покупки · Ваш вечер. Ваша история.</title>
+<meta name="theme-color" content="#f4f4f2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Onest:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDEDEA; --app:#F4F4F2; --card:#FFFFFF; --ink:#0B0B0B; --muted:#77776F; --soft:#F1F1EE; --line:#E4E4DF;
+  --brand:#5B47E0; --brandsoft:#EEEBFF; --red:#E5484D; --green:#18934F; --sk:#E2E2DD; --frame:#0B0B0B;
+  color-scheme:light; box-sizing:border-box; height:100%;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E0E0D; --app:#151514; --card:#1E1E1C; --ink:#F2F2EE; --muted:#9A9A92; --soft:#262624; --line:#2F2F2C; --brandsoft:#272050; --sk:#2A2A27; --frame:#000; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E0E0D; --app:#151514; --card:#1E1E1C; --ink:#F2F2EE; --muted:#9A9A92; --soft:#262624; --line:#2F2F2C; --brandsoft:#272050; --sk:#2A2A27; --frame:#000; color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+button:disabled{cursor:default}
+.page{min-height:100%;display:grid;grid-template-columns:minmax(280px,440px) auto;gap:88px;justify-content:center;align-items:center;padding:24px}
+
+/* левая колонка */
+.side .eyebrow{font-size:12px;letter-spacing:.14em;font-weight:600;color:var(--muted);margin-bottom:22px}
+.side h1{font-size:60px;line-height:.98;letter-spacing:-.04em;margin:0 0 22px;font-weight:800}
+.side h1 em{font-style:normal;color:var(--brand)}
+.side p{color:var(--muted);margin:0 0 34px;max-width:36ch;font-size:16px}
+.rounds{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rounds li{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.rounds .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--soft);color:var(--muted)}
+.rounds li.now .n{background:var(--brand);color:#fff}
+.rounds li.done .n{background:var(--ink);color:var(--app)}
+.rounds .t{font-weight:600}
+.rounds .s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rounds li.done .s{color:var(--ink);font-weight:700}
+.side .note{margin-top:22px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+
+/* устройство */
+.device{position:relative;width:400px;height:min(860px,calc(100vh - 48px));border-radius:46px;background:var(--app);overflow:hidden;box-shadow:0 0 0 10px var(--frame),0 50px 100px -40px rgba(0,0,0,.45)}
+@media (max-width:899px){.page{display:block;padding:0;height:100%}.side{display:none}.device{width:100%;height:100%;border-radius:0;box-shadow:none}}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--app)}
+.top{display:flex;align-items:center;gap:10px;padding:22px 20px 12px;flex:none}
+@media (max-width:899px){.top{padding-top:12px}}
+.logo{display:inline-flex;flex-direction:column;align-items:center;width:22px;flex:none}
+.logo b{color:var(--brand);font-weight:900;font-size:28px;line-height:.8;font-family:Arial,sans-serif}
+.logo i{display:block;width:22px;height:4px;background:var(--brand);margin-top:3px}
+.top .ttl{font-weight:800;font-size:20px;letter-spacing:-.02em;flex:1}
+.demo{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.ibtn{width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pad{padding:0 20px 24px}
+.foot{flex:none;padding:12px 20px 14px;display:grid;gap:8px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:10px 4px 14px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);position:relative}
+.tab.on{color:var(--brand);font-weight:600}
+.tab .dot{position:absolute;top:-1px;left:calc(50% + 7px);width:6px;height:6px;border-radius:50%;background:var(--brand)}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:14px 18px;border-radius:18px;font-weight:700;font-size:16px;text-align:center}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.secondary{background:var(--card);border:1px solid var(--line)}
+.btn.dark{background:var(--ink);color:var(--app)}
+.btn.ghost{min-height:44px;color:var(--muted);font-weight:600;font-size:15px}
+.btn:disabled{opacity:.35}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* герой и чек */
+.hero{position:relative;height:200px;overflow:hidden;background:#2a0f0b}
+.hero svg.art{position:absolute;inset:0;width:100%;height:100%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.62))}
+.hero .cap{position:absolute;left:20px;right:20px;bottom:16px;color:#fff}
+.hero .cap b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.hero .cap span{font-size:13px;opacity:.9}
+.here{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);padding:6px 10px;border-radius:999px}
+.receipt{margin:0 12px;background:var(--card);padding:22px 24px 30px;position:relative;
+  -webkit-mask:radial-gradient(9px at 50% 100%,#0000 98%,#000) 50% 100%/18px 100% repeat-x;
+          mask:radial-gradient(9px at 50% 100%,#0000 98%,#000) 50% 100%/18px 100% repeat-x}
+.rhead{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.rlabel{font-weight:600;margin:20px 0 4px;color:var(--muted)}
+.big{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;margin-bottom:18px}
+.big i{font-style:normal;color:#A4A49C;font-weight:700}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:15px}
+.items li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.items .q{color:var(--muted);font-size:13px}
+.rfoot{display:flex;justify-content:space-between;border-top:1px dashed var(--line);margin-top:10px;padding-top:14px;font-size:13px;color:var(--muted)}
+.hint{display:flex;align-items:center;gap:12px;margin:0 0 4px;padding:13px 14px;border-radius:14px;background:var(--brandsoft);font-size:13px}
+.hint .num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.hint span{flex:1}
+
+/* общие блоки */
+.h2{font-size:34px;font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:6px 0 6px}
+.subt{color:var(--muted);font-size:14px;margin:0 0 20px}
+.card{background:var(--card);border-radius:24px;padding:20px}
+.center{text-align:center}
+.kpay{color:var(--muted);font-size:14px;margin-top:6px}
+.kpay+.amount{font-size:44px;font-weight:800;letter-spacing:-.035em;margin:2px 0 20px;font-variant-numeric:tabular-nums}
+.payc{display:flex;align-items:center;gap:14px;background:var(--soft);border-radius:16px;padding:14px;text-align:left}
+.payc .pc{width:56px;height:36px;border-radius:7px;background:var(--brand);color:#fff;font-weight:900;font-family:Arial,sans-serif;display:flex;align-items:center;padding-left:9px;font-size:13px;flex:none}
+.payc div{flex:1;line-height:1.25}
+.payc b{display:block;font-weight:700}
+.payc small{color:var(--muted);font-size:13px}
+.ok{width:24px;height:24px;border-radius:50%;background:var(--brand);display:grid;place-items:center;flex:none}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:15px;color:var(--muted)}
+.kv b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.kv.tot{border-top:1px solid var(--line);margin-top:8px;padding-top:16px;color:var(--ink);font-weight:700;font-size:18px}
+.kv.tot b{font-weight:800}
+.lock{display:flex;gap:6px;justify-content:center;align-items:center;font-size:12px;color:var(--muted)}
+
+.success{text-align:center;padding:16px 0 22px}
+.circ{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.circ path{stroke-dasharray:30;stroke-dashoffset:0}
+.anim .circ{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both .1s}
+.anim .circ path{animation:draw .45s ease both .45s}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.success .sum{font-size:42px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.success small{color:var(--muted)}
+.tipper{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.tipper .av{width:44px;height:44px;font-size:16px}
+.tipper b{display:block}
+.tipper span{font-size:13px;color:var(--muted)}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tips button{border-radius:16px;background:var(--soft);padding:12px 6px;text-align:center;border:2px solid transparent;transition:border-color .15s,background .15s}
+.tips button b{display:block;font-size:18px;font-weight:800}
+.tips button span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tips button.on{border-color:var(--brand);background:var(--brandsoft)}
+.req{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.req:first-child{border-top:0}
+.req div{flex:1;line-height:1.25}
+.req small{display:block}
+.req small{color:var(--muted);font-size:12px}
+.st{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.st.paid{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#1B1B1B;line-height:1}
+.lbl{font-size:13px;color:var(--muted);margin:22px 0 10px;font-weight:500}
+.friends{display:grid;gap:8px}
+.fr{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 14px 10px 10px;border:2px solid transparent;width:100%}
+.fr div{flex:1}
+.fr small{display:block;color:var(--muted);font-size:12px}
+.fr .box{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.fr.on{border-color:var(--ink)}
+.fr.on .box{background:var(--brand);border-color:var(--brand)}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px;border-radius:11px;font-size:14px;font-weight:600;text-align:center;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.irow{padding:12px 0;border-top:1px solid var(--line)}
+.irow .t{display:flex;justify-content:space-between;font-size:14px;gap:10px}
+.irow .t b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.who{display:flex;gap:6px;margin-top:8px}
+.who button .av{width:30px;height:30px;font-size:11px;opacity:.25;transition:opacity .12s,transform .12s}
+.who button.on .av{opacity:1}
+.who button:active .av{transform:scale(.9)}
+.share{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:15px}
+.share b{font-variant-numeric:tabular-nums}
+
+/* история и лента */
+.slogan{font-size:44px;font-weight:800;letter-spacing:-.045em;line-height:.98;margin:8px 0 18px}
+.slogan span{display:block}
+.slogan span:last-child{color:var(--brand)}
+.anim .slogan span{animation:word .7s cubic-bezier(.2,.8,.2,1) both}
+.anim .slogan span:last-child{animation-delay:.35s}
+@keyframes word{from{opacity:0;transform:translateY(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.post{background:var(--card);border-radius:24px;overflow:hidden;margin-bottom:14px}
+.cover{position:relative;height:170px;overflow:hidden}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover .emo{position:absolute;inset:0;display:grid;place-items:center;font-size:62px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.cover .cap{position:absolute;left:16px;right:16px;bottom:12px;color:#fff}
+.cover .cap b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.cover .cap span{font-size:12px;opacity:.9}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6))}
+.pbody{padding:14px 16px 16px}
+.pwho{display:flex;align-items:center;gap:10px;font-size:14px}
+.pwho div{flex:1;line-height:1.25}
+.pwho small{display:block;color:var(--muted);font-size:12px}
+.pwho .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pwho .amt.hid{font-weight:500;color:var(--muted);font-size:12px}
+.ptext{margin:10px 0 0}
+.stars{color:var(--brand);font-size:13px;letter-spacing:1px}
+.withline{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}
+.stack{display:flex}
+.stack .av{width:22px;height:22px;font-size:9px;border:2px solid var(--card);margin-left:-6px}
+.stack .av:first-child{margin-left:0}
+.rx{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.rx button{padding:5px 10px;border-radius:999px;background:var(--soft);font-size:13px;font-variant-numeric:tabular-nums;display:inline-flex;gap:5px;align-items:center;border:1px solid transparent}
+.rx button.mine{border-color:var(--brand);background:var(--brandsoft)}
+.post.new{box-shadow:0 0 0 2px var(--brand)}
+.anim .post.new{animation:land .8s cubic-bezier(.2,1.2,.3,1) both .15s}
+@keyframes land{from{opacity:0;transform:translateY(-30px) scale(.94)}to{opacity:1;transform:none}}
+.field{display:block;width:100%;min-height:76px;border:0;border-radius:16px;background:var(--soft);padding:12px 14px;font:inherit;color:inherit;resize:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--card)}
+.starpick{display:flex;gap:4px}
+.starpick button{font-size:30px;line-height:1;color:var(--line)}
+.starpick button.on{color:var(--brand)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;width:100%}
+.row small{display:block;color:var(--muted);font-size:12px}
+.switch{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.switch::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--green)}
+.switch.on::before{transform:translateX(18px)}
+.feedh{display:flex;align-items:baseline;justify-content:space-between;margin:4px 0 14px}
+.feedh h2{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:0}
+.feedh span{color:var(--muted);font-size:13px}
+.buy{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.buy .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.buy div{flex:1;line-height:1.25}
+.buy small{color:var(--muted);font-size:12px}
+.buy b{font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);font-size:14px;padding:16px 0}
+
+/* док оценки и шторки */
+.dock{position:absolute;left:12px;right:12px;bottom:92px;z-index:4;background:var(--ink);color:var(--app);border-radius:20px;padding:14px 14px 14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 40px -14px rgba(0,0,0,.5);animation:dock .6s cubic-bezier(.2,1.2,.3,1) both 1.4s}
+.dock div{flex:1;line-height:1.25}
+.dock small{display:block;opacity:.7;font-size:12px}
+.dock button{background:var(--brand);color:#fff;font-weight:700;padding:11px 16px;border-radius:14px}
+@keyframes dock{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.scrim{position:absolute;inset:0;z-index:6;background:rgba(10,10,10,.42);display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:94%;overflow-y:auto;background:var(--app);border-radius:28px 28px 0 0;padding:24px 20px 22px}
+.sanim{animation:fade .25s both}
+.sanim .sheet{animation:up .45s cubic-bezier(.2,1,.3,1) both}
+@keyframes fade{from{background:rgba(10,10,10,0)}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet h2{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:0 0 8px}
+.sheet p{color:var(--muted);margin:0 0 18px;font-size:14px}
+.sheet .btn+.btn{margin-top:8px}
+.grip{width:40px;height:5px;border-radius:9px;background:var(--line);margin:-10px auto 16px}
+
+/* слайдер оценки */
+.score{display:flex;align-items:flex-end;gap:14px;margin:6px 0 4px}
+.score b{font-size:88px;font-weight:900;letter-spacing:-.06em;line-height:.85;font-variant-numeric:tabular-nums;min-width:1.2ch;color:var(--sc,var(--ink));transition:color .2s}
+.score b.bump{animation:bump .25s ease}
+@keyframes bump{50%{transform:scale(1.12)}}
+.score div{padding-bottom:6px;line-height:1.2}
+.score span{display:block;font-weight:700;font-size:17px}
+.score em{font-style:normal;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;display:inline-block;margin-top:6px;background:var(--soft);color:var(--muted)}
+.score em.up{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.score em.down{background:var(--brandsoft);color:var(--brand)}
+.score em:empty{display:none}
+.slider{position:relative;margin:24px 0 6px;height:40px}
+.slider input{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0;position:relative;z-index:2;cursor:pointer}
+.slider .track{position:absolute;left:0;right:0;top:15px;height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.slider .track i{position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(90deg,#F7A08F,var(--brand));border-radius:999px}
+.slider input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--brand);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.slider input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--brand);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.slider input::-moz-range-track{background:transparent}
+.slider .prev{position:absolute;top:2px;width:2px;height:36px;background:var(--ink);transform:translateX(-1px);z-index:1}
+.slider .prev span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;white-space:nowrap;color:var(--muted)}
+.ticks{position:relative;height:16px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.res{list-style:none;margin:0 0 6px;padding:0}
+.res li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.res li b{font-size:30px;font-weight:900;grid-row:span 2;align-self:center;font-variant-numeric:tabular-nums}
+.res small{color:var(--muted);font-size:13px}
+.newf{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:18px;padding:16px;margin-bottom:16px}
+.newf .ic{width:42px;height:42px;border-radius:12px;background:var(--brandsoft);color:var(--brand);display:grid;place-items:center;flex:none}
+.newf b{display:block;margin-bottom:2px}
+.newf span{font-size:13px;color:var(--muted)}
+
+.intro{padding:6px 20px 0}
+.intro .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--brand);background:var(--brandsoft);padding:5px 10px;border-radius:999px;margin-bottom:18px}
+.intro h2{font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:0 0 16px}
+.intro p{color:var(--muted);margin:0 0 14px;font-size:16px}
+.intro .scene{border-radius:24px;overflow:hidden;height:190px;position:relative;margin:22px 0 0}
+.overlay{position:absolute;inset:0;z-index:8;background:var(--app);display:grid;place-items:center;text-align:center;padding:30px;animation:fade2 .3s both}
+@keyframes fade2{from{opacity:0}}
+.overlay b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:16px}
+.overlay .bar{width:200px;height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin:0 auto}
+.overlay .bar i{display:block;height:100%;width:100%;background:var(--brand);transform-origin:left;animation:grow 1.2s cubic-bezier(.4,0,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.toast{position:absolute;left:50%;top:76px;transform:translate(-50%,-10px);background:var(--ink);color:var(--app);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* анимации появления: обычный переход и сборка приложения */
+.anim .b{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.anim .hero.b{animation-name:wipe;animation-duration:.8s}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.anim .receipt.b{animation-name:print;animation-duration:.9s}
+@keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-14px)}to{clip-path:inset(0 0 -20px 0);transform:none}}
+.build .b{position:relative;animation-duration:.6s;animation-delay:calc(var(--i,0) * 110ms + 80ms)}
+.build .b::after{content:"";position:absolute;inset:0;border-radius:12px;background:var(--sk);pointer-events:none;animation:unskel .5s ease both;animation-delay:calc(var(--i,0) * 110ms + 600ms)}
+.build .hero.b::after{border-radius:0}
+@keyframes unskel{from{opacity:1}to{opacity:0;visibility:hidden}}
+.build .hero.b{animation-name:rise}
+.build .hero.b svg.art{animation:zoom 2.4s cubic-bezier(.2,.8,.2,1) both;animation-delay:.9s}
+@keyframes zoom{from{transform:scale(1.15)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* анкета перед прототипом */
+.sv{display:none}
+body.svmode{overflow:auto;height:auto;min-height:100%}
+body.svmode .page{display:none}
+body.svmode .sv{display:block}
+.sv{--hb:#102D69;--hb2:#1C4FB8;--hbg:#F2F4F8;--hcard:#FFFFFF;--hink:#14213D;--hmut:#5E6B85;--hline:#D9DFEA;--hsoft:#E8EEF8;
+  min-height:100vh;background:var(--hbg);color:var(--hink);font-family:'Golos Text','Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sv{--hbg:#0E1424;--hcard:#161E33;--hink:#E9EEF8;--hmut:#9AA6BF;--hline:#2A3550;--hsoft:#1D2945;--hb2:#6E98FF}}
+:root[data-theme="dark"] .sv{--hbg:#0E1424;--hcard:#161E33;--hink:#E9EEF8;--hmut:#9AA6BF;--hline:#2A3550;--hsoft:#1D2945;--hb2:#6E98FF}
+.svwrap{max-width:720px;margin:0 auto;padding-left:20px;padding-right:20px}
+.svhead{background:var(--hb);color:#fff;padding:18px 0 20px;position:sticky;top:0;z-index:5}
+.svhead .svwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.svbrand{display:flex;flex-direction:column;line-height:1.05;padding-right:18px;border-right:1px solid rgba(255,255,255,.3)}
+.svbrand b{font-size:22px;font-weight:700;letter-spacing:.02em}
+.svbrand span{font-size:12px;opacity:.75;margin-top:3px}
+.svtitle{font-size:17px;font-weight:600;line-height:1.3}
+.svmain{padding-top:28px;padding-bottom:20px}
+.svanim .svcard{animation:svin .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes svin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.svcard{background:var(--hcard);border:1px solid var(--hline);border-radius:8px;padding:28px 28px 22px;position:relative}
+.svkicker{font-size:13px;font-weight:600;color:var(--hb2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.svcard h1{font-size:32px;line-height:1.12;margin:0 0 16px;font-weight:700;letter-spacing:-.01em}
+.svcard p{color:var(--hmut);margin:0 0 12px;font-size:16px;line-height:1.55}
+.svfacts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hline);border:1px solid var(--hline);border-radius:6px;overflow:hidden;margin-top:20px}
+.svfacts div{background:var(--hcard);padding:12px 14px}
+.svfacts b{display:block;font-size:16px}
+.svfacts span{font-size:13px;color:var(--hmut)}
+.svprog{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--hmut);margin-bottom:14px;font-variant-numeric:tabular-nums}
+.svprog span{flex:none}
+.svprog i{flex:1;height:4px;background:var(--hline);border-radius:2px;overflow:hidden}
+.svprog em{display:block;height:100%;background:var(--hb2);transition:width .35s ease}
+.svnum{position:absolute;top:26px;left:28px;width:30px;height:30px;border-radius:50%;background:var(--hb);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.svcard h2{font-size:21px;line-height:1.3;margin:0 0 6px 44px;font-weight:600}
+.svhint{font-size:14px;color:var(--hmut);margin:0 0 18px 44px}
+.svopt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:11px 12px;border-radius:6px;border:1px solid transparent;font-size:16px;line-height:1.35;color:inherit;font-family:inherit}
+.svopt:hover{background:var(--hsoft)}
+.svopt.on{background:var(--hsoft);border-color:var(--hb2)}
+.svopt .mk{flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;border:2px solid var(--hmut);position:relative}
+.svopt .mk.sq{border-radius:4px}
+.svopt.on .mk{border-color:var(--hb2);background:var(--hb2)}
+.svopt.on .mk::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}
+.svopt.on .mk.sq::after{inset:3px 5px 5px 5px;border-radius:0;background:none;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);inset:1px 5px 4px 5px}
+.svinput{display:block;width:calc(100% - 44px);margin:4px 0 8px 44px;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--hline);border-radius:6px;background:var(--hcard);color:inherit}
+.svinput:focus{outline:2px solid var(--hb2);outline-offset:0;border-color:transparent}
+.svgrid{overflow-x:auto;margin:0 -6px}
+.svgrid table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
+.svgrid thead th{font-weight:500;color:var(--hmut);padding:6px 4px 10px;text-align:center;vertical-align:bottom;line-height:1.25}
+.svgrid tbody th{text-align:left;font-weight:600;font-size:15px;padding:10px 8px;white-space:nowrap}
+.svgrid tbody tr:nth-child(odd){background:var(--hsoft)}
+.svgrid td{text-align:center;padding:6px 4px}
+.svdot{width:22px;height:22px;border-radius:50%;border:2px solid var(--hmut);position:relative}
+.svdot.on{border-color:var(--hb2);background:var(--hb2)}
+.svdot.on::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}
+.svfoot{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.svbtn{font:inherit;font-weight:600;font-size:16px;padding:13px 26px;border-radius:6px;border:1px solid var(--hline);background:var(--hcard);color:var(--hink);min-height:48px}
+.svbtn.primary{background:var(--hb);border-color:var(--hb);color:#fff;margin-left:auto}
+.svbtn:disabled{opacity:.4;cursor:default}
+.svbtn:focus-visible,.svopt:focus-visible,.svdot:focus-visible{outline:2px solid var(--hb2);outline-offset:2px}
+.svfine{font-size:12px;color:var(--hmut);padding-bottom:32px}
+.svstack{display:block}
+.svsrow{padding:12px 0;border-top:1px solid var(--hline)}
+.svsrow b{display:block;font-size:15px;margin-bottom:8px}
+.svchips{display:flex;flex-wrap:wrap;gap:5px}
+.svchip{font:inherit;font-size:12.5px;padding:6px 9px;white-space:nowrap;border-radius:999px;border:1px solid var(--hline);background:var(--hcard);color:inherit}
+.svchip.on{background:var(--hb2);border-color:var(--hb2);color:#fff}
+@media (max-width:600px){
+  .svcard{padding:22px 18px 16px}.svnum{top:20px;left:18px}.svcard h1{font-size:26px}.svcard h2{font-size:19px}
+  .svfacts{grid-template-columns:1fr}.svtitle{font-size:13px}.svbtn{padding:13px 18px}
+  .svhead{position:static;padding:14px 0}.svbrand{border-right:0;padding-right:0}.svhead .svwrap{gap:6px;flex-direction:column;align-items:flex-start}
+  .svcard h2,.svhint{margin-left:42px}.svinput{width:100%;margin-left:0}
+}
+
+
+/* экран благодарности */
+.thx{display:none}
+body.thxmode{overflow:hidden}
+body.thxmode .page,body.thxmode .sv{display:none}
+body.thxmode .thx{display:grid;place-items:center;position:fixed;inset:0;z-index:50;overflow:hidden;color:#fff;text-align:center;
+  background:radial-gradient(120% 90% at 50% 0%,#7A68FF 0%,#5B47E0 45%,#3A2AA8 100%);animation:thxin .7s ease both}
+@keyframes thxin{from{opacity:0}to{opacity:1}}
+.thx-c{position:relative;padding:20px 24px;max-width:600px;width:100%}
+.ash{display:block;width:min(78vw,52vh,440px);height:auto;margin:0 auto 8px;overflow:visible}
+.ash .ground{fill:rgba(20,10,70,.28)}
+.ash .branches{stroke:#24166F}
+.ash .branches path{stroke-dasharray:1;stroke-dashoffset:1;animation:branchGrow .45s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes branchGrow{to{stroke-dashoffset:0}}
+.ash .leaf{fill:#B9F0CF}
+.ash .vein{stroke:rgba(30,90,60,.35);stroke-width:1.6;stroke-linecap:round;fill:none}
+.lf-pop{transform-box:fill-box;transform-origin:50% 0;animation:leafPop .6s cubic-bezier(.2,1.5,.4,1) both 1.9s}
+@keyframes leafPop{from{transform:scale(0)}to{transform:scale(1)}}
+.lf-wind{transform-box:fill-box;transform-origin:50% 0;animation:leafWind .55s ease-in-out 2.6s 4 alternate}
+@keyframes leafWind{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+.lf-fall{filter:drop-shadow(0 6px 10px rgba(185,240,207,.45));animation:leafFall 4.2s cubic-bezier(.45,.05,.55,.95) forwards 4.8s}
+.thx h1{font-family:'Onest',system-ui,sans-serif;font-size:clamp(30px,5.4vw,50px);font-weight:800;letter-spacing:-.035em;line-height:1.04;margin:6px 0 12px;animation:rise .8s cubic-bezier(.2,.8,.2,1) both 2.3s}
+.thx p{font-size:clamp(16px,2.1vw,19px);opacity:.88;margin:0 auto 18px;max-width:30ch;line-height:1.45;animation:rise .8s cubic-bezier(.2,.8,.2,1) both 2.55s}
+.thx small{font-size:13px;opacity:.6;animation:rise .8s both 2.9s;display:inline-block}
+@media (prefers-reduced-motion:reduce){.ash .branches path{stroke-dashoffset:0}}
+
+/* подсветка подсказок */
+.optgroup{display:grid;gap:8px}
+.optgroup.blk{display:block}
+.app .hl.hlgroup{animation:hlgroup 1.7s ease-in-out infinite !important;border-radius:20px;outline:2px solid var(--brand);outline-offset:6px;box-shadow:none}
+@keyframes hlgroup{0%,100%{outline-color:rgba(91,71,224,.95);outline-offset:6px}50%{outline-color:rgba(91,71,224,.3);outline-offset:9px}}
+.app .hl{animation:hlpulse 1.7s ease-in-out infinite !important;opacity:1 !important;position:relative;z-index:2}
+@keyframes hlpulse{0%{box-shadow:0 0 0 0 rgba(91,71,224,.55)}70%{box-shadow:0 0 0 12px rgba(91,71,224,0)}100%{box-shadow:0 0 0 0 rgba(91,71,224,0)}}
+.app .btn.primary.hl,.app .mission.ready.hl{animation-name:hlpulse2 !important}
+@keyframes hlpulse2{0%{box-shadow:0 0 0 0 rgba(91,71,224,.6)}70%{box-shadow:0 0 0 14px rgba(91,71,224,0)}100%{box-shadow:0 0 0 0 rgba(91,71,224,0)}}
+.app .ibtn.hl,.app .plusbtn.hl{background:var(--brandsoft);color:var(--brand)}
+@media (prefers-reduced-motion:reduce){.app .hl{animation:none !important;outline:3px solid var(--brand);outline-offset:3px}}
+
+
+/* подпись к подсветке и подсказка про прокрутку */
+.coach{position:absolute;z-index:8;max-width:240px;padding:8px 12px;border-radius:12px;background:#1E1442;color:#fff;font-size:13px;font-weight:600;line-height:1.25;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s;box-shadow:0 10px 24px -8px rgba(30,20,66,.5)}
+.coach.on{opacity:1;transform:none;animation:coachbob 1.8s ease-in-out infinite .3s}
+.coach i{position:absolute;bottom:-6px;width:12px;height:12px;background:#1E1442;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.coach.below i{bottom:auto;top:-6px}
+@keyframes coachbob{50%{transform:translateY(-3px)}}
+.coach.below.on{animation-name:coachbob2}
+@keyframes coachbob2{50%{transform:translateY(3px)}}
+.scue{position:absolute;left:50%;z-index:5;transform:translate(-50%,8px);display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(30,20,66,.88);color:#fff;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;backdrop-filter:blur(6px)}
+.scue.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.scue.on svg{animation:cuebounce 1.2s ease-in-out infinite}
+@keyframes cuebounce{50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.coach.on,.scue.on svg{animation:none}}
+
+/* v3: новые механики */
+.pre .premark{width:64px;height:64px;margin:8px 0 22px}
+.pre .premark .mark2{width:64px;height:64px}
+.prepts{display:grid;gap:8px;margin-top:18px}
+.prepts div{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500}
+.prepts .ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--brandsoft);color:var(--brand);display:grid;place-items:center}
+.prepts .ic svg{width:20px;height:20px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:22px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--line);transition:width .2s}
+.dots i.on{width:22px;background:var(--brand)}
+.splash{position:absolute;inset:0;z-index:20;background:var(--brand);display:grid;place-items:center;color:#fff;animation:spout .45s ease forwards 1.6s}
+.sp-in{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sp-in .mark2{width:84px;height:84px;animation:sppop .7s cubic-bezier(.2,1.4,.4,1) both}
+.sp-in .mark2 rect{fill:#fff}
+.sp-in .mark2 path:first-of-type{fill:var(--brand)}
+.sp-in .mark2 path:last-of-type{stroke:#fff}
+.sp-in b{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-top:10px;animation:rise .5s both .25s}
+.sp-in small{font-size:13px;opacity:.8;animation:rise .5s both .4s}
+.sp-bar{width:120px;height:4px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:18px}
+.sp-bar i{display:block;height:100%;background:#fff;transform-origin:left;animation:grow 1.3s cubic-bezier(.4,0,.2,1) both .2s}
+@keyframes sppop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes spout{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
+.build.late .b{animation-delay:calc(var(--i,0) * 90ms + 1700ms)}
+.build.late .b::after{animation-delay:calc(var(--i,0) * 90ms + 2100ms)}
+
+.top .ttl{line-height:1.05}
+.top .ttl .by{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:2px}
+.pc.onega{background:linear-gradient(135deg,#1B3556,#2F5D8C)!important;color:#fff}
+.logo2{display:inline-flex;width:30px;height:30px;flex:none}
+.mark2{width:100%;height:100%;display:block}
+.push .pic{background:transparent;padding:0}
+.push .pic .mark2{width:38px;height:38px}
+.slider input::-webkit-slider-thumb{border-color:var(--tc,var(--brand))}
+.slider input::-moz-range-thumb{border-color:var(--tc,var(--brand))}
+.slider.untouched input::-webkit-slider-thumb{opacity:0}
+.slider.untouched input::-moz-range-thumb{opacity:0}
+.slider .track i{transition:background .15s}
+.ticks button{position:absolute;top:-4px;transform:translateX(-50%);font-size:12px;color:var(--muted);padding:4px 6px;font-variant-numeric:tabular-nums}
+.ticks{height:22px}
+.scale10{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
+.s10{height:52px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;transition:background .15s,color .15s,transform .1s}
+.s10:active{transform:scale(.95)}
+.s10.on{background:var(--c);border-color:var(--c);color:#fff}
+.nabtn{display:block;width:100%;margin-top:12px;padding:13px;border-radius:14px;border:1px dashed var(--line);background:transparent;font-weight:600;font-size:15px;color:var(--muted);text-align:center}
+.nabtn.on{border-style:solid;border-color:var(--ink);color:var(--ink);background:var(--card)}
+.sprog{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);margin:4px 0 16px;font-variant-numeric:tabular-nums}
+.sprog span{flex:none}
+.sprog i{flex:1;height:6px;border-radius:9px;background:var(--soft);overflow:hidden}
+.sprog em{display:block;height:100%;background:var(--brand);border-radius:9px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.sq-t{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-bottom:6px}
+.sq-h{font-size:13px;color:var(--muted);margin-bottom:16px}
+.sopt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:13px 14px;margin-bottom:8px;border:2px solid transparent;font-size:15px;line-height:1.3;transition:border-color .15s}
+.sopt.on{border-color:var(--brand)}
+.sopt .mk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.sopt .mk.sq{border-radius:7px}
+.sopt.on .mk{background:var(--brand);border-color:var(--brand)}
+.grow{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.grow b{display:block;font-size:15px;margin-bottom:8px}
+.gchips{display:flex;flex-wrap:wrap;gap:6px}
+.gchips .chip{font-size:12px;padding:6px 10px}
+
+.slider.sgn .track i{position:absolute;top:0;bottom:0;border-radius:999px;transition:background .15s}
+.slider.sgn .track s{position:absolute;left:calc(50% - 1px);top:-3px;bottom:-3px;width:2px;background:var(--muted);border-radius:2px}
+.slider.sgn .track{overflow:visible}
+.slider.sgn input::-webkit-slider-thumb{border-color:var(--muted)}
+.slider.sgn input.pos::-webkit-slider-thumb{border-color:var(--green)}
+.slider.sgn input.neg::-webkit-slider-thumb{border-color:var(--brand)}
+.slider.sgn input::-moz-range-thumb{border-color:var(--muted)}
+.slider.sgn input.pos::-moz-range-thumb{border-color:var(--green)}
+.slider.sgn input.neg::-moz-range-thumb{border-color:var(--brand)}
+.dock button:disabled{opacity:.35}
+.dock.quick{animation-delay:.1s}
+.dprog{display:block;height:4px;border-radius:9px;background:color-mix(in srgb,var(--app) 25%,transparent);margin-top:8px;overflow:hidden}
+.dprog i{display:block;height:100%;background:var(--brand);border-radius:9px;transition:width .15s}
+.feedend{text-align:center;color:var(--muted);font-size:13px;padding:14px 0 4px}
+.device .toast{top:84px}
+.mission{display:flex;align-items:center;gap:10px;margin:0 14px 8px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px;width:calc(100% - 28px);flex:none;text-align:left}
+.mission .k{flex:none;color:var(--brand);font-weight:800;font-variant-numeric:tabular-nums}
+.mission .t{flex:1;font-weight:500;line-height:1.3}
+.mission .go{flex:none;color:var(--muted);display:grid}
+.mission.ready{background:var(--brand);border-color:var(--brand);color:#fff;justify-content:center;font-weight:700;font-size:14px;padding:12px}
+.bell{position:relative}
+.bell .badge{position:absolute;top:1px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--brand);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;border:2px solid var(--app)}
+.push{position:absolute;left:10px;right:10px;top:12px;z-index:7;display:flex;gap:12px;align-items:flex-start;text-align:left;background:rgba(28,28,26,.94);color:#fff;border-radius:22px;padding:12px 14px;backdrop-filter:blur(14px);box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
+.push.pin{animation:pushin .7s cubic-bezier(.2,1.25,.3,1) both 1.6s}
+@keyframes pushin{from{transform:translateY(-140%)}to{transform:none}}
+.push .pic{flex:none;width:38px;height:38px;border-radius:10px;background:var(--brand);color:#fff;font-weight:900;font-family:Arial,sans-serif;display:grid;place-items:center;font-size:18px}
+.push div{line-height:1.3}
+.push small{display:block;font-size:10px;letter-spacing:.06em;opacity:.55;margin-bottom:2px}
+.push b{display:block;font-size:14px}
+.push span{font-size:13px;opacity:.85}
+.plusbtn{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--app);display:grid;place-items:center;flex:none}
+.feedh{align-items:center}
+.notif{display:flex;gap:12px;width:100%;padding:14px 0;border-top:1px solid var(--line);text-align:left}
+.notif .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--brandsoft);color:var(--brand);display:grid;place-items:center}
+.notif div{flex:1;line-height:1.3}
+.notif b{display:block;font-size:15px}
+.notif span{font-size:13px;color:var(--muted);display:block}
+.notif small{font-size:11px;color:var(--muted)}
+.notif.unread b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brand);margin-left:8px;vertical-align:2px}
+.loanhero{text-align:center;padding:4px 0 16px}
+.loanhero .av{width:76px;height:76px;font-size:26px;margin:0 auto}
+.bigsum{font-size:40px;font-weight:800;letter-spacing:-.035em;text-align:center;padding:4px 0 10px;font-variant-numeric:tabular-nums}
+.free{display:inline-block;font-size:12px;font-weight:700;color:var(--green);background:color-mix(in srgb,var(--green) 13%,transparent);padding:3px 9px;border-radius:999px}
+.quote{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sumrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.sumrow div{background:var(--card);border-radius:16px;padding:12px 14px}
+.sumrow small{display:block;color:var(--muted);font-size:12px}
+.sumrow b{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lcard{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.lcard .top2{display:flex;gap:12px;align-items:center;width:100%;text-align:left}
+.lcard .top2 div{flex:1;line-height:1.25}
+.lcard .top2 small{display:block;color:var(--muted);font-size:12px}
+.lamt{font-weight:800;font-size:17px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lamt small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.lcard .more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+.lcard .more .kv{font-size:14px;padding:7px 0}
+.lcard .more .kv b{text-align:right}
+.lcard.closed{opacity:.5}
+.inputbig{display:block;width:100%;font:inherit;font-size:32px;font-weight:800;letter-spacing:-.02em;border:0;background:var(--soft);border-radius:16px;padding:12px 16px;color:inherit;font-variant-numeric:tabular-nums}
+.input{display:block;width:100%;font:inherit;border:0;background:var(--soft);border-radius:14px;padding:13px 14px;color:inherit}
+.err{color:var(--red);font-size:13px;min-height:4px;margin-top:6px}
+.cbox{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center}
+.cbox.on{background:var(--brand);border-color:var(--brand)}
+.chip.on{background:var(--ink);color:var(--app);border-color:var(--ink)}
+.ver{display:inline-flex;vertical-align:-3px}
+.tag2{font-size:11px;font-weight:600;color:#2F80ED;background:rgba(47,128,237,.1);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.prog{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:14px 0 6px}
+.prog i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.progl{display:flex;gap:6px;align-items:baseline;font-size:13px;color:var(--muted)}
+.progl b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.mineDon{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;font-weight:600;color:var(--brand)}
+.mineDon svg{width:16px;height:16px}
+.mini{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:12px;background:var(--soft);border-radius:16px;padding:10px}
+.mini span:nth-child(2){flex:1;line-height:1.25}
+.mini b{display:block;font-size:14px}
+.mini small{font-size:12px;color:var(--muted)}
+.mini .go{font-size:13px;font-weight:700;color:var(--brand)}
+.tile{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px}
+.evrows{display:grid;gap:4px;margin-top:8px;font-size:13px;color:var(--muted)}
+.evrows span{display:flex;gap:8px;align-items:center}
+.evrows svg{width:15px;height:15px}
+.newcard{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:14px;margin-bottom:14px;border:2px solid var(--brand)}
+.newcard .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--brandsoft);color:var(--brand);display:grid;place-items:center}
+.newcard div{flex:1;line-height:1.25}
+.newcard b{display:block;font-size:14px}
+.newcard span{font-size:12px;color:var(--muted)}
+.ptype{display:grid;gap:10px}
+.ptype button{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:14px;text-align:left;width:100%}
+.ptype .ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;color:#fff}
+.ptype div{flex:1;line-height:1.3}
+.ptype small{display:block;color:var(--muted);font-size:13px}
+.planhead{display:flex;gap:14px;align-items:center;margin:4px 0 10px}
+.planhead .ic{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px}
+.planhead b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.planhead small{color:var(--muted)}
+.opt{display:block;background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;transition:box-shadow .2s}
+.opt.agreed{box-shadow:0 0 0 2px var(--green)}
+.opt .r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.opt .kind{font-size:12px;color:var(--muted);font-weight:600}
+.opt .r1 b{font-size:17px;font-variant-numeric:tabular-nums}
+.opt .ot{font-weight:700;margin-top:4px}
+.opt .od{font-size:13px;color:var(--muted)}
+.opt .r2{display:flex;align-items:center;gap:8px;margin-top:10px}
+.opt .r2 small{flex:1;font-size:12px;color:var(--muted)}
+.votebtn{padding:8px 14px;border-radius:12px;background:var(--soft);font-weight:700;font-size:13px}
+.votebtn.on{background:var(--green);color:#fff}
+.seats{display:flex;gap:6px;margin:10px 0 6px}
+.seats span{width:36px;height:36px;border-radius:9px;background:var(--green);color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center}
+.menu{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;border-top:1px solid var(--line);text-align:left}
+.menu:first-child{border-top:0}
+.menu .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--brandsoft);color:var(--brand);display:grid;place-items:center}
+.menu div{flex:1;line-height:1.25}
+.menu small{display:block;color:var(--muted);font-size:12px}
+.feat{list-style:none;margin:0 0 4px;padding:0}
+.feat li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.feat li span{color:var(--brand);font-weight:700}
+.side .stasks{margin-top:22px;font-size:14px}
+.side .stasks b{display:block;margin-bottom:8px}
+.side .stasks div{display:flex;gap:10px;padding:4px 0;color:var(--muted)}
+.side .stasks div::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:5px;border:1.5px solid var(--line)}
+.side .stasks div.dn{color:var(--ink)}
+.side .stasks div.dn::before{background:var(--brand);border-color:var(--brand);box-shadow:inset 0 0 0 3px var(--app)}
+</style>
+</head>
+<body>
+<div id="sv" class="sv" aria-live="polite"></div>
+<div id="thx" class="thx" role="status" aria-live="polite"></div>
+<div class="page">
+  <aside class="side" id="side"></aside>
+  <div class="device"><div class="app" id="app"></div><div class="toast" id="toast"></div></div>
+</div>
+<script>/* ===================== данные ===================== */
+const MARK = '<svg class="mark2" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--brand)"/><path d="M16 6c5 4 6.5 9.5 0 20C9.5 15.5 11 10 16 6z" fill="#fff"/><path d="M16 10v15M16 15l-3-2M16 19l3-2" stroke="var(--brand)" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0') + '\u00a0₽';
+const num = n => Math.round(n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const PEOPLE = {
+  me:{n:'Вы', c:'#5B47E0', t:'#fff'},
+  masha:{n:'Маша Ветрова', c:'#F3B8A8'}, dima:{n:'Дима Ким', c:'#A9C7F0'},
+  liza:{n:'Лиза Орлова', c:'#C9B6E8'}, artur:{n:'Артур Сафин', c:'#9FD4B7'},
+  katya:{n:'Катя Белова', c:'#F2D27C'}, nino:{n:'Нино', c:'#E9D5C1'},
+  vova:{n:'Владимир Орлов', c:'#BFD8E8'}, anna:{n:'Анна Ли', c:'#CFE7C6'},
+  fund:{n:'Кошечки и собачки', c:'#FFE1B8'}
+};
+const FRIENDS = ['masha','dima','liza','artur'];
+const first = id => id === 'me' ? 'Вы' : PEOPLE[id].n.split(' ')[0];
+const ini = id => id === 'me' ? 'Я' : id === 'fund' ? '🐾' : PEOPLE[id].n.split(' ').map(w => w[0]).join('');
+const av = id => `<span class="av" style="background:${PEOPLE[id].c};color:${PEOPLE[id].t || '#1B1B1B'}">${ini(id)}</span>`;
+const dative = id => ({masha:'Маше', dima:'Диме', liza:'Лизе', artur:'Артуру', vova:'Владимиру', katya:'Кате'})[id] || first(id);
+const genitive = id => ({masha:'Маши', dima:'Димы', liza:'Лизы', artur:'Артура', vova:'Владимира', katya:'Кати'})[id] || first(id);
+
+const PLACES = {
+  hv:{n:'Хачапури и вино', k:'Грузинская кухня', g:['#2a0f0b','#7a2a18']},
+  zerno:{n:'Кофейня «Зерно»', k:'Кофейня', g:['#24160f','#7a4b2a'], e:'☕'},
+  iono:{n:'Ионотека', k:'Концертный клуб', g:['#0f1430','#4a2f8a'], e:'🎸'},
+  vyborg:{n:'Выборгский замок', k:'Поездка', g:['#14231d','#467a60'], e:'🏰'},
+  yoga:{n:'Йога в парке', k:'Групповое занятие', g:['#14301f','#5f9a6a'], e:'🧘'},
+  fund:{n:'Сбор на лечение Шарика', k:'Благотворительность', g:['#3a2410','#b5763a'], e:'🐕'},
+  myevent:{n:'Йога на рассвете', k:'Ваше мероприятие', g:['#1d2a3a','#c27b52'], e:'🌅'},
+  trip:{n:'Поездка', k:'Совместная поездка', g:['#0f2433','#3f7aa0'], e:'🚆'},
+  culture:{n:'Культурный выход', k:'Афиша', g:['#21102e','#8a3f8f'], e:'🎷'},
+  eat:{n:'Совместный ужин', k:'Поесть вместе', g:['#2a0f0b','#a0452a'], e:'🍽️'}
+};
+const BILLS = {
+  hv:{place:'hv', no:'00812', table:'Стол 7 · Ужин на двоих', time:'Сегодня · 19:41', guests:2,
+      tipTo:'nino', tipRole:'Вас обслуживала Нино', save:'Сохранить этот вечер?', slogan:['Ваш вечер.','Ваша история.'],
+      chips:['Вернёмся ещё','Советую','Аджарули — топ','Лучше с компанией'], when:'Сегодня, 19:41',
+      items:[{n:'Хачапури по-аджарски',q:1,p:690},{n:'Хинкали с говядиной',q:6,p:95},{n:'Пхали ассорти',q:1,p:520},{n:'Лобио в горшочке',q:1,p:450},{n:'Саперави, бокал',q:2,p:480},{n:'Тархун',q:2,p:290}]},
+  yoga:{place:'yoga', no:'Y-0905', table:'Тренер Анна Ли · Парк Горького', time:'05 сентября · 08:00', guests:0,
+      tipTo:'anna', tipRole:'Занятие вела Анна Ли', save:'Сохранить это утро?', slogan:['Ваше утро.','Ваша история.'],
+      chips:['Было мощно','Пойду ещё','Советую новичкам','Лучший старт дня'], when:'05 сентября, 08:00',
+      items:[{n:'Групповое занятие, постоплата',q:1,p:900},{n:'Аренда коврика',q:1,p:150}]}
+};
+const billTotal = () => BILLS[S.bill].items.reduce((s, i) => s + i.q * i.p, 0);
+
+/* Раунды теста: каждый добавляет механику к предыдущим. */
+const ROUNDS = [
+  {id:'feed', title:'Лента друзей', features:[],
+   tasks:[['feedEnd','Посмотрите ленту друзей до конца']], start(){ S.tab = 'feed'; S.noBill = true; S.splash = true; }},
+  {id:'core', title:'Публикация истории', features:['story'], icon:'bill',
+   pitch:'Вам принесли счёт в ресторане и предложили расплатиться по карте. После оплаты Ясень предложит превратить покупку в историю для ленты.',
+   tasks:[['paid','Оплатите счёт картой'],['story','Поделитесь историей вечера']], start(){ restaurant(); S.noBill = false; S.stack = [{p:'situation'}]; }},
+  {id:'split', title:'Разделить счёт', features:['split'], icon:'split',
+   pitch:'Тот же ужин, но теперь счёт можно разделить с тем, кто был с вами: поровну или по позициям. Друг получит запрос и переведёт свою часть.',
+   tasks:[['split','Разделите счёт и оплатите свою часть'],['story','Решите, делиться ли историей вечера']], start(){ restaurant(); }},
+  {id:'loans', title:'Дружеский займ', features:['loans'], icon:'loan', mission:true,
+   pitch:'Друзья могут занимать друг у друга без процентов, а банк сам напомнит о возврате. Все долги, включая неоплаченные доли в разделённых счетах, собраны в разделе «Мои займы».',
+   tasks:[['loanAnswer','Ответьте Владимиру на просьбу о займе', () => openNotif('vova')],
+          ['loanRepay','Верните долг другу, можно частично', () => openLoans('owe')],
+          ['loanBorrow','Попросите в долг у друга', () => openPage('borrow')]],
+   start(){ S.tab = 'feed'; pushNotif('vova'); }},
+  {id:'charity', title:'Публичные сборы', features:['charity'], icon:'heart', mission:true,
+   pitch:'В ленте появляются проверенные благотворительные сборы. Поддержать можно в пару касаний и, если хочется, рассказать об этом друзьям.',
+   tasks:[['donate','Поддержите сбор на лечение Шарика', () => { S.tab = 'feed'; S.stack = []; }],
+          ['donateShare','Решите, рассказать ли об этом в ленте']],
+   start(){ S.tab = 'feed'; }},
+  {id:'events', title:'Мероприятия', features:['events'], icon:'cal', mission:true,
+   pitch:'Записи на занятия и встречи живут в приложении. После события банк спросит, были ли вы там, и предложит оплатить и сохранить историю. А ещё можно организовать своё мероприятие.',
+   tasks:[['yoga','Ответьте, были ли вы на йоге', () => openNotif('yoga')],
+          ['eventNew','Создайте своё мероприятие', () => openPage('eventNew')]],
+   start(){ S.tab = 'feed'; pushNotif('yoga'); }},
+  {id:'plan', title:'Совместные планы', features:['plan'], icon:'plan', mission:true,
+   pitch:'Планируйте с друзьями поездку, поход на концерт или ужин: выбирайте варианты вместе, покупайте билеты на соседние места и ведите общий бюджет.',
+   tasks:[['planDone','Запланируйте что-то с друзьями и доведите до покупки или брони', () => openPage('planType')],
+          ['planPost','Решите, выложить ли пост о плане']],
+   start(){ S.tab = 'feed'; }}
+];
+
+/* Перемешивание сценариев после третьего: сбалансированный латинский квадрат (4 порядка).
+   Каждый сценарий встречается на каждой позиции один раз и каждый идёт сразу после каждого другого один раз.
+   Вариант берётся из адреса (?order=1..4), иначе случайно. */
+const SHUFFLE_FROM = 3;
+const LATIN = [[0,1,3,2],[1,2,0,3],[2,3,1,0],[3,0,2,1]];
+let ORDER_VARIANT = 1;
+/* Сохранённый прогресс: если окно закрыли, продолжаем с того же места (до 7 дней) */
+const PROGRESS_KEY = 'yasen.progress.v1';
+let SAVED = null;
+try { SAVED = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null'); } catch(e){}
+if (!SAVED || !SAVED.sid || Date.now() - (SAVED.t || 0) > 7 * 864e5) SAVED = null;
+(function(){
+  const tail = ROUNDS.splice(SHUFFLE_FROM);
+  let q = null;
+  try { q = new URLSearchParams(location.search).get('order'); } catch(e){}
+  const k = SAVED && SAVED.ov >= 1 && SAVED.ov <= 4 ? SAVED.ov - 1 : q && /^[1-4]$/.test(q) ? +q - 1 : Math.floor(Math.random() * LATIN.length);
+  ORDER_VARIANT = k + 1;
+  LATIN[k].forEach(i => ROUNDS.push(tail[i]));
+})();
+
+const seedPosts = () => [
+  {id:'p1', who:'masha', place:'zerno', text:'Нашла идеальный флэт уайт. Теперь пишу диплом только здесь', amount:420, show:true, time:'12 мин назад', stars:5, reacts:{'❤️':4,'☕':2}},
+  {id:'p2', who:'dima', place:'iono', text:'Кто не пришёл, много потерял', amount:7200, show:true, time:'2 часа назад', reacts:{'🔥':7}, split:['liza','artur','me']},
+  {id:'p3', who:'katya', place:'hv', text:'Аджарули огромный, берите один на двоих', amount:1240, show:true, time:'вчера', stars:4, reacts:{'🤤':3,'❤️':2}},
+  {id:'p4', who:'liza', place:'vyborg', text:'Электричка, крепость, пирожки. Повторяем в ноябре', amount:5300, show:false, time:'вчера', stars:5, reacts:{'❤️':5}, split:['masha']}
+];
+const RX = ['❤️','🔥','🤤','😂'];
+
+const seedLoans = () => ({
+  autoDebit:false, salaryCard:true, vova:'pending',
+  mine:[{id:'m1', who:'masha', amount:2000, returned:500, due:'30.10.2026', start:'25.09.2026', parts:[['05.10.2026',500]], status:'active', note:'На подарок Лизе'}],
+  owe:[{id:'o1', who:'artur', amount:3000, returned:1000, due:'15.11.2026', start:'02.10.2026', parts:[['08.10.2026',1000]], status:'active', note:'Билеты на концерт'},
+       {id:'o2', who:'dima', amount:1800, returned:0, due:'20.10.2026', start:'09.10.2026', parts:[], status:'active', src:'Разделённый счёт · Ионотека'}]
+});
+const left = l => l.amount - l.returned;
+
+const AFISHA = [
+  {id:'jazz', n:'Джаз в Филармонии', d:'Пт, 15 ноября, 19:00', where:'Малый зал', price:1800, e:'🎷'},
+  {id:'expo', n:'Выставка «Свет и цвет»', d:'Сб, 16 ноября, весь день', where:'Манеж', price:600, e:'🖼️'},
+  {id:'roofs', n:'Ночная экскурсия по крышам', d:'Вс, 17 ноября, 21:00', where:'Центр', price:1500, e:'🌃'}
+];
+const EAT = [
+  {id:'hv', n:'Хачапури и вино', k:'Грузинская кухня', e:'🫓'},
+  {id:'bk', n:'Бекицер', k:'Израильская кухня', e:'🧆'},
+  {id:'ph', n:'Пхали-Хинкали', k:'Грузинская кухня', e:'🥟'}
+];
+const DESTS = ['Казань','Калининград','Минск','Стамбул'];
+const TUTU = {
+  'Казань':[{id:'t1', kind:'Поезд', t:'«Премиум» 058Г', d:'14 ноя 21:10 → 15 ноя 07:45', price:4820, by:'masha'},
+            {id:'t2', kind:'Самолёт', t:'Рейс SU 1270', d:'15 ноя 08:20 → 10:00', price:6100, by:'dima'},
+            {id:'t3', kind:'Поезд', t:'«Ласточка» с пересадкой', d:'15 ноя 06:05 → 14:30', price:3150}]
+};
+Object.assign(TUTU, {
+  'Калининград':[{id:'k1', kind:'Самолёт', t:'Рейс SU 6005', d:'14 ноя 19:40 → 21:10', price:7400, by:'masha'},{id:'k2', kind:'Самолёт', t:'Рейс DP 529', d:'15 ноя 07:15 → 08:50', price:5900, by:'dima'},{id:'k3', kind:'Самолёт', t:'Рейс FV 6467', d:'15 ноя 12:30 → 14:00', price:6300}],
+  'Минск':[{id:'n1', kind:'Поезд', t:'Фирменный 049А', d:'14 ноя 20:45 → 15 ноя 09:10', price:5200, by:'masha'},{id:'n2', kind:'Самолёт', t:'Рейс B2 951', d:'15 ноя 10:20 → 12:05', price:8900, by:'dima'},{id:'n3', kind:'Автобус', t:'Ecolines', d:'14 ноя 22:00 → 15 ноя 11:30', price:3400}],
+  'Стамбул':[{id:'i1', kind:'Самолёт', t:'Рейс TK 400, прямой', d:'14 ноя 11:25 → 14:40', price:21500, by:'masha'},{id:'i2', kind:'Самолёт', t:'Рейс PC 393, прямой', d:'14 ноя 06:10 → 09:30', price:17800, by:'dima'},{id:'i3', kind:'Самолёт', t:'Рейс SU 2136, прямой', d:'15 ноя 09:45 → 13:05', price:23900}]
+});
+const tutuFor = d => TUTU[d] || [{id:'g1', kind:'Самолёт', t:'Прямой рейс', d:'14 ноя 10:00 → 13:00', price:12800, by:'masha'},{id:'g2', kind:'Поезд', t:'Скорый поезд', d:'14 ноя 21:00 → 15 ноя 09:00', price:6900, by:'dima'},{id:'g3', kind:'Самолёт', t:'Рейс с пересадкой', d:'15 ноя 07:00 → 14:30', price:9900}];
+const STAYS_BY = {'Казань':['у Кремля','на Баумана'], 'Калининград':['у Рыбной деревни','на Ленинском'], 'Минск':['у Немиги','в Верхнем городе'], 'Стамбул':['в Бейоглу','у Галатской башни']};
+const staysFor = d => { const a = STAYS_BY[d] || ['в центре','у вокзала']; return [{id:'s1', t:'Апартаменты ' + a[0], d:'3 ночи · 2 комнаты', price:12600},{id:'s2', t:'Отель ' + a[1], d:'3 ночи · 2 номера', price:18900}]; };
+const STAYS = [
+  {id:'s1', t:'Апартаменты у Кремля', d:'3 ночи · 2 комнаты', price:12600},
+  {id:'s2', t:'Отель на Баумана', d:'3 ночи · 2 номера', price:18900}
+];
+
+function khachapuriArt(){
+  return `<svg class="art" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="kbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0f0b"/><stop offset="1" stop-color="#7a2a18"/></linearGradient>
+    <radialGradient id="kglow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffb35c" stop-opacity=".45"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>
+    <filter id="kblur"><feGaussianBlur stdDeviation="5"/></filter>
+    <linearGradient id="kdough" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7a456"/><stop offset="1" stop-color="#b8692b"/></linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#kbg)"/>
+  <g filter="url(#kblur)" fill="#ffd28a">
+    <circle cx="40" cy="40" r="14" opacity=".35"/><circle cx="110" cy="22" r="9" opacity=".28"/><circle cx="300" cy="30" r="16" opacity=".3"/>
+    <circle cx="360" cy="70" r="10" opacity=".35"/><circle cx="200" cy="18" r="7" opacity=".25"/><circle cx="250" cy="60" r="6" opacity=".25"/>
+  </g>
+  <rect width="400" height="220" fill="url(#kglow)"/>
+  <rect y="150" width="400" height="70" fill="#3a1a0e"/>
+  <rect y="150" width="400" height="3" fill="#5a2c17"/>
+  <ellipse cx="205" cy="172" rx="120" ry="26" fill="#f2ebe1"/>
+  <ellipse cx="205" cy="170" rx="104" ry="20" fill="#e3d9cb"/>
+  <path d="M112 166 Q205 108 298 166 Q205 196 112 166 Z" fill="url(#kdough)"/>
+  <path d="M138 162 Q205 128 272 162 Q205 180 138 162 Z" fill="#fbe2a0"/>
+  <ellipse cx="205" cy="156" rx="14" ry="10" fill="#f4b51c"/>
+  <ellipse cx="201" cy="153" rx="4" ry="3" fill="#fff6c9" opacity=".8"/>
+  <rect x="222" y="150" width="14" height="9" rx="2" fill="#fff3c4" transform="rotate(-12 229 154)"/>
+  <g>
+    <path d="M52 86 Q50 126 72 130 Q94 126 92 86 Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+    <path d="M54 106 Q56 126 72 128 Q88 126 90 106 Z" fill="#6d0f1e"/>
+    <rect x="70.5" y="130" width="3" height="30" fill="rgba(255,255,255,.5)"/>
+    <ellipse cx="72" cy="160" rx="14" ry="3.5" fill="rgba(255,255,255,.45)"/>
+  </g>
+  <g>
+    <path d="M318 80 Q316 120 338 124 Q360 120 358 80 Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+    <path d="M320 98 Q322 120 338 122 Q354 120 356 98 Z" fill="#6d0f1e"/>
+    <rect x="336.5" y="124" width="3" height="32" fill="rgba(255,255,255,.5)"/>
+    <ellipse cx="338" cy="156" rx="14" ry="3.5" fill="rgba(255,255,255,.45)"/>
+  </g>
+  <rect x="268" y="112" width="10" height="34" rx="2" fill="#f1e7d3"/>
+  <ellipse cx="273" cy="104" rx="4" ry="8" fill="#ffcf5a"/>
+  <circle cx="273" cy="104" r="22" fill="#ffcf5a" opacity=".18" filter="url(#kblur)"/>
+  </svg>`;
+}
+function bokehArt(pl, seed){
+  let s = seed, rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  let c = '';
+  for (let i = 0; i < 9; i++) c += `<circle cx="${Math.round(rnd()*400)}" cy="${Math.round(rnd()*170)}" r="${Math.round(6 + rnd()*16)}" opacity="${(.15 + rnd()*.3).toFixed(2)}"/>`;
+  const id = 'g' + seed;
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${pl.g[0]}"/><stop offset="1" stop-color="${pl.g[1]}"/></linearGradient>
+    <filter id="f${id}"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <rect width="400" height="220" fill="url(#${id})"/><g fill="#ffe2b0" filter="url(#f${id})">${c}</g></svg>`;
+}
+function cover(placeId, sub, seed){
+  const pl = PLACES[placeId];
+  const art = placeId === 'hv' ? khachapuriArt() : bokehArt(pl, seed || 7) + `<div class="emo">${pl.e}</div>`;
+  return `<div class="cover">${art}<div class="shade"></div><div class="cap"><b>${esc(pl.n)}</b><span>${esc(sub)}</span></div></div>`;
+}
+
+
+const IC = {
+  bill:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  feed:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+  bag:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  me:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></svg>',
+  split:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>',
+  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  restart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
+  pin:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  lock:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  tick:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  check:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  spark:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>'
+};
+
+
+Object.assign(IC, {
+  bell:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  loan:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>',
+  heart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  cal:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  plan:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5.3 6-10a6 6 0 0 0-12 0c0 4.7 6 10 6 10z"/><path d="M9.5 11l2 2 3.5-3.5"/></svg>',
+  chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  verified:'<svg width="16" height="16" viewBox="0 0 24 24" aria-label="Аккаунт подтверждён"><circle cx="12" cy="12" r="10" fill="#2F80ED"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+});
+
+/* ===================== состояние ===================== */
+let S;
+function reset(){
+  S = {qi:-1, answers:{}, round:0, screen:'survey', sheet:null, sd:null, build:false, results:[], rate:null, done:new Set(),
+       tab:'bill', stack:[], push:null, notifs:[], posts:seedPosts(), mine:{},
+       bill:'hv', flow:'bill', hint:true, split:null, paying:false, paid:false, tipPct:10, tipDone:false, compose:null, myPost:null, publishing:false,
+       loans:seedLoans(), open:null, loanTab:'mine', fund:{raised:48300, goal:80000, mine:0}, events:[], plans:[], plan:null, draft:null, busy:false};
+}
+reset();
+const has = f => ROUNDS.slice(0, S.round + 1).some(r => r.features.includes(f));
+const R = () => ROUNDS[S.round];
+const lastScore = () => S.results.length ? S.results[S.results.length - 1].score : null;
+const isDone = k => S.done.has(S.round + ':' + k);
+const allDone = () => R().tasks.every(t => isDone(t[0]));
+function done(k){
+  if (!R().tasks.some(t => t[0] === k) || isDone(k)) return;
+  S.done.add(S.round + ':' + k);
+  if (allDone() && !feedGate()) setTimeout(() => toast('Все задания выполнены. Можно оценить'), 2100);
+}
+function resetFlow(bill){
+  Object.assign(S, {bill, flow:'bill', hint:true, split:null, paying:false, paid:false, tipPct:10, tipDone:false, compose:null, publishing:false});
+}
+function restaurant(){ resetFlow('hv'); S.posts = seedPosts(); S.myPost = null; S.tab = 'bill'; }
+function startRound(i){
+  S.round = i; S.stack = []; S.sheet = null; S.push = null; S.open = null; S.myPost = null;
+  ROUNDS[i].start();
+  if (has('charity') && !S.posts.some(p => p.id === 'fund')) S.posts.unshift(fundPost());
+  if (has('events') && !S.posts.some(p => p.id === 'annaEv')) S.posts.splice(1, 0, annaPost());
+  if (R().id === 'events'){
+    // в сценарии мероприятий лента начинается с записи на йогу, посты про сбор убираем
+    S.posts = S.posts.filter(p => p.type !== 'fund' && p.type !== 'donation' && p.id !== 'annaEv');
+    S.posts.unshift(annaPost());
+  }
+  S.screen = 'app'; S.build = true;
+  render();
+}
+const openPage = (p, d) => { S.stack.push({p, d}); };
+const page = () => S.stack[S.stack.length - 1];
+function openLoans(t){ S.loanTab = t || 'mine'; S.stack = [{p:'loans'}]; }
+
+const NOTIFS = {
+  vova:{icon:'loan', title:'Владимир просит одолжить денег', text:'1 500 ₽ до 01.11.2027', go:() => openPage('loanReq')},
+  yoga:{icon:'cal', title:'Удалось посетить мероприятие?', text:'Вы записывались на «Йогу в парке с профессиональным тренером», которая прошла 05 сентября.', go:() => openPage('yogaAsk')}
+};
+function pushNotif(id){
+  if (!S.notifs.some(n => n.id === id)) S.notifs.unshift({id, read:false, time:'сейчас'});
+  S.push = id;
+}
+function openNotif(id){
+  const n = S.notifs.find(x => x.id === id); if (n) n.read = true;
+  S.push = null; S.stack = []; NOTIFS[id].go();
+}
+
+function fundPost(){ return {id:'fund', type:'fund', who:'fund', place:'fund', time:'1 час назад', reacts:{'❤️':86,'🙏':31}, comments:24,
+  text:'На днях в наш приют принесли Шарика — немецкую овчарку, которая потеряла хозяев. У Шарика плохое состояние здоровья, ему нужны медикаменты и специальный корм. Мы просим всех неравнодушных поддержать сбор на лечение Шарика!'}; }
+function annaPost(){ return {id:'annaEv', type:'event', who:'anna', place:'yoga', time:'3 часа назад', reacts:{'🔥':9},
+  ev:{n:'Йога в парке с профессиональным тренером', when:'Сб, 19 октября, 08:00', where:'Парк Горького, у фонтана', price:900, pay:'Постоплата', going:14}}; }
+
+/* сплит */
+function shares(){
+  const sp = S.split, T = billTotal(); if (!sp || !sp.friends.length) return {me:T};
+  const ppl = ['me', ...sp.friends], res = {};
+  ppl.forEach(p => res[p] = 0);
+  if (sp.mode === 'equal') ppl.forEach(p => res[p] = T / ppl.length);
+  else BILLS[S.bill].items.forEach((it, i) => {
+    let set = (sp.assign[i] || ppl).filter(p => ppl.includes(p)); if (!set.length) set = ['me'];
+    set.forEach(p => res[p] += it.q * it.p / set.length);
+  });
+  return res;
+}
+const myPart = () => shares().me;
+const tipSum = () => Math.round(myPart() * S.tipPct / 100 / 10) * 10;
+const oweTo = id => S.loans.owe.find(l => l.who === id && l.status === 'active');
+
+let I = 0; const b = (extra = '', st = '') => `class="b ${extra}" style="--i:${I++};${st}"`;
+const backBtn = (to = 'pop') => `<button ${b('ibtn', 'margin-left:-8px')} data-a="${to === 'pop' ? 'pop' : 'back'}" ${to === 'pop' ? '' : `data-x="${to}"`} aria-label="Назад">${IC.back}</button>`;
+
+/* ===================== поток оплаты ===================== */
+function heroFor(B){
+  const pl = PLACES[B.place];
+  const art = B.place === 'hv' ? khachapuriArt() : bokehArt(pl, 11) + `<div class="emo">${pl.e}</div>`;
+  return `<div ${b('hero')}>${art}<div class="shade"></div><span class="here">${IC.pin}${B.place === 'hv' ? 'Вы здесь' : 'Вы были здесь'}</span>
+    <div class="cap"><b>${esc(pl.n)}</b><span>${esc(B.table)}</span></div></div>`;
+}
+function scrBill(){
+  if (S.noBill) return {body:`<div class="pad"><div ${b('feedh')}><h2>Счёт</h2></div><div ${b('empty')}>Здесь появятся счета к оплате, например по QR-коду в ресторане.</div></div>`, tabs:true};
+  const B = BILLS[S.bill], T = billTotal(), sp = has('split') && B.guests > 1;
+  const items = B.items.map(it => `<li ${b()}><span>${esc(it.n)}${it.q > 1 ? ` <span class="q">× ${it.q}</span>` : ''}</span><b>${fmt(it.q * it.p)}</b></li>`).join('');
+  const body = `${S.bill === 'yoga' ? `<div class="pad" style="padding-bottom:6px"><button ${b('ibtn', 'margin-left:-8px')} data-a="tab" data-x="feed" aria-label="Назад">${IC.back}</button></div>` : ''}${heroFor(B)}
+    <div ${b('receipt')}>
+      <div ${b('rhead')}><span>СЧЁТ № ${B.no}</span><span>${B.time}</span></div>
+      <div ${b('rlabel')}>${S.bill === 'yoga' ? 'К оплате за занятие' : 'Ваш счёт'}</div>
+      <div ${b('big')}><span data-count="${T}">${num(T)}</span> <i>₽</i></div>
+      <ul class="items">${items}</ul>
+      ${sp ? `<div ${b('rfoot')}><span>2 гостя</span><span>Можно разделить</span></div>` : ''}
+    </div>`;
+  const hint = S.hint && !R().mission ? `<div ${b('hint')}><span class="num">1</span><span>${sp ? 'Новое: разделите счёт с тем, кто ужинал с вами.' : 'Начните здесь: проверьте счёт и оплатите картой.'}</span><button class="ibtn" style="width:24px;height:24px" data-a="hideHint" aria-label="Скрыть">${IC.x}</button></div>` : '';
+  if (S.paid) return {body, foot:`<div ${b('st paid', 'text-align:center;padding:14px;font-size:14px')}>Счёт оплачен</div>`, tabs:true};
+  const foot = hint + (sp
+    ? `<button ${b('btn primary')} data-a="openSplit">${IC.split}Разделить счёт</button><button ${b('btn secondary')} data-a="toPay">Оплатить весь счёт</button>`
+    : `<button ${b('btn primary')} data-a="toPay">Оплатить ${fmt(T)}</button>`);
+  return {body, foot, tabs:S.bill !== 'yoga'};
+}
+
+function scrSplit(){
+  const sp = S.split, ppl = ['me', ...sp.friends], sh = shares(), B = BILLS[S.bill];
+  let detail = '';
+  if (sp.friends.length){
+    if (sp.mode === 'items'){
+      detail = `<div ${b('lbl')}>Отметьте, кто что ел</div><div ${b('card', 'padding:4px 16px')}>` +
+        B.items.map((it, i) => { const set = sp.assign[i] || ppl; return `<div class="irow"><div class="t"><span>${esc(it.n)}${it.q > 1 ? ` <span style="color:var(--muted)">× ${it.q}</span>` : ''}</span><b>${fmt(it.q * it.p)}</b></div><div class="who">${ppl.map(p => `<button class="${set.includes(p) ? 'on' : ''}" data-a="assign" data-x="${i}|${p}" aria-label="${first(p)}">${av(p)}</button>`).join('')}</div></div>`; }).join('') + '</div>';
+    }
+    detail += `<div ${b('lbl')}>Кто сколько платит</div><div ${b('card', 'padding:6px 18px')}>` +
+      ppl.map(p => `<div class="share"><span style="display:flex;gap:10px;align-items:center">${av(p)}${p === 'me' ? 'Вы' : esc(PEOPLE[p].n)}</span><b>${fmt(sh[p])}</b></div>`).join('') + '</div>';
+    if (has('loans')){
+      const debtF = sp.friends.find(f => oweTo(f));
+      if (debtF){
+        const l = oweTo(debtF);
+        detail += `<button ${b('card row', 'margin-top:12px;padding:14px 16px;text-align:left')} data-a="toggleOffset" data-x="${debtF}"><span>Зачесть долю ${genitive(debtF)} в долг<small>Вы должны ${dative(debtF)} ${fmt(left(l))}. Его доля ${fmt(sh[debtF])} спишется с долга, а запрос не придёт.</small></span><span class="switch ${sp.offset === debtF ? 'on' : ''}"></span></button>`;
+      }
+    }
+  }
+  const body = `<div class="pad">${backBtn('bill')}
+    <div ${b('h2')}>С кем вы ужинали?</div>
+    <p ${b('subt')}>Счёт на ${fmt(billTotal())}. Друзья получат запрос и переведут свою часть.</p>
+    <div class="friends">${FRIENDS.map(f => `<button ${b(`fr ${sp.friends.includes(f) ? 'on' : ''}`)} data-a="friend" data-x="${f}">${av(f)}<div>${esc(PEOPLE[f].n)}<small>${f === 'masha' ? 'часто платите вместе' : has('loans') && oweTo(f) ? `вы должны ${fmt(left(oweTo(f)))}` : 'в друзьях'}</small></div><span class="box">${sp.friends.includes(f) ? IC.tick : ''}</span></button>`).join('')}</div>
+    ${sp.friends.length ? `<div ${b('lbl')}>Как делим</div><div ${b('seg')}><button class="${sp.mode === 'equal' ? 'on' : ''}" data-a="mode" data-x="equal">Поровну</button><button class="${sp.mode === 'items' ? 'on' : ''}" data-a="mode" data-x="items">По позициям</button></div>` : ''}
+    ${detail}</div>`;
+  const foot = `<button class="btn primary" data-a="toPay" ${sp.friends.length ? '' : 'disabled'}>${sp.friends.length ? `Дальше · ваша часть ${fmt(sh.me)}` : 'Выберите, с кем делите'}</button>`;
+  return {body, foot};
+}
+
+function scrPay(){
+  const sp = S.split && S.split.friends.length, me = myPart(), T = billTotal(), B = BILLS[S.bill];
+  const off = sp && S.split.offset;
+  const req = sp ? S.split.friends.filter(f => f !== off) : [];
+  const body = `<div class="pad">${backBtn(S.split ? 'split' : 'bill')}
+    <div ${b('h2')}>Всё сходится.</div>
+    <p ${b('subt')}>${sp ? `Вы оплачиваете свою часть.${req.length ? ` ${req.map(first).join(' и ')} получ${req.length > 1 ? 'ат' : 'ит'} запрос.` : ''}${off ? ` Доля ${genitive(off)} уйдёт в зачёт долга.` : ''}` : S.bill === 'yoga' ? 'Вы оплачиваете занятие по постоплате.' : 'Вы оплачиваете весь счёт.'}</p>
+    <div ${b('card center')}>
+      <div class="kpay">К оплате</div><div class="amount"><span data-count="${Math.round(me)}">${num(me)}</span>&nbsp;₽</div>
+      <div class="payc"><span class="pc onega">О</span><div><b>Карта банка «Онегин»</b><small>Демонстрационный счёт</small></div><span class="ok">${IC.tick}</span></div>
+      <div style="text-align:left;margin-top:14px">
+        <div class="kv"><span>${S.bill === 'yoga' ? 'Мероприятие' : 'Ресторан'}</span><b>${esc(PLACES[B.place].n)}</b></div>
+        <div class="kv"><span>Счёт</span><b>№ ${B.no}</b></div>
+        ${sp ? `<div class="kv"><span>Весь счёт</span><b>${fmt(T)}</b></div>${req.length ? `<div class="kv"><span>Вернут друзья</span><b>${fmt(req.reduce((s, f) => s + shares()[f], 0))}</b></div>` : ''}${off ? `<div class="kv"><span>Зачёт в долг ${dative(off)}</span><b>${fmt(shares()[off])}</b></div>` : ''}` : ''}
+        <div class="kv tot"><span>Вы платите</span><b>${fmt(me)}</b></div>
+      </div></div></div>`;
+  const foot = `<button class="btn primary" data-a="pay" ${S.paying ? 'disabled' : ''}>${S.paying ? '<span class="spin"></span>Оплачиваем…' : `Оплатить ${fmt(me)}`}</button><div class="lock">${IC.lock}Демо-оплата · деньги не списываются</div>`;
+  return {body, foot};
+}
+
+function scrTips(){
+  const me = myPart(), sp = S.split && S.split.friends.length, B = BILLS[S.bill];
+  const req = sp ? S.split.friends.filter(f => f !== S.split.offset) : [];
+  const reqs = req.length ? `<div ${b('lbl')}>Запросы друзьям</div><div ${b('card', 'padding:6px 16px')}>` + req.map(f => { const st = S.split.status[f]; return `<div class="req">${av(f)}<div>${esc(PEOPLE[f].n)}<small>${fmt(shares()[f])}</small></div><span class="st ${st === 'paid' ? 'paid' : ''}">${st === 'paid' ? 'Перевод получен' : 'Запрос отправлен'}</span></div>`; }).join('') + '</div>' : '';
+  const body = `<div class="pad">
+    <div ${b('success')}><div class="circ">${IC.check}</div><small>Оплачено · ${esc(PLACES[B.place].n)}</small><div class="sum">${fmt(me)}</div></div>
+    ${reqs}
+    <div ${b('card', `margin-top:${req.length ? 16 : 0}px`)}>
+      <div class="tipper">${av(B.tipTo)}<div><b>Оставите чаевые?</b><span>${esc(B.tipRole)}</span></div></div>
+      <div class="tips">${[5,10,15].map(p => `<button class="${S.tipPct === p ? 'on' : ''}" data-a="tip" data-x="${p}"><b>${p}%</b><span>${fmt(Math.round(me * p / 100 / 10) * 10)}</span></button>`).join('')}</div>
+    </div></div>`;
+  const foot = `<button ${b('btn primary')} data-a="tipGo">Оставить ${fmt(tipSum())}</button><button ${b('btn ghost')} data-a="noTip">Продолжить без чаевых</button>`;
+  return {body, foot};
+}
+
+function scrStory(){
+  const c = S.compose, sp = S.split && S.split.friends.length, B = BILLS[S.bill];
+  const body = `<div class="pad">
+    <div ${b('slogan')}><span>${B.slogan[0]}</span><span>${B.slogan[1]}</span></div>
+    <div ${b('post')}>${cover(B.place, B.when, 1)}
+      <div class="pbody"><div class="pwho">${av('me')}<div><b>Вы</b><small>${sp ? 'с ' + S.split.friends.map(first).join(', ') : S.bill === 'yoga' ? 'групповое занятие' : 'ужин на двоих'}</small></div><span class="amt ${c.show ? '' : 'hid'}">${c.show ? fmt(billTotal()) : 'сумма скрыта'}</span></div></div></div>
+    <textarea ${b('field')} id="ctext" placeholder="Как всё прошло?" aria-label="Текст истории">${esc(c.text)}</textarea>
+    <div ${b('chips')}>${B.chips.map(x => `<button class="chip" data-a="chip" data-x="${x}">${x}</button>`).join('')}</div>
+    <div ${b('lbl')}>Оцените ${S.bill === 'yoga' ? 'занятие' : 'место'}</div>
+    <div ${b('starpick')}>${[1,2,3,4,5].map(n => `<button class="${n <= c.stars ? 'on' : ''}" data-a="star" data-x="${n}" aria-label="${n} из 5">★</button>`).join('')}</div>
+    <div ${b('lbl')}>Кто увидит</div>
+    <div ${b('seg')}><button class="${c.aud === 'friends' ? 'on' : ''}" data-a="aud" data-x="friends">Друзья</button><button class="${c.aud === 'me' ? 'on' : ''}" data-a="aud" data-x="me">Только я</button></div>
+    <button ${b('row')} data-a="toggleShow"><span style="text-align:left">Показывать сумму<small>Можно скрыть, история останется</small></span><span class="switch ${c.show ? 'on' : ''}"></span></button>
+  </div>`;
+  return {body, foot:`<button class="btn primary" data-a="publish">Опубликовать историю</button>`};
+}
+
+/* ===================== лента ===================== */
+function rxBar(p){
+  const keys = [...new Set([...Object.keys(p.reacts || {}), ...RX])];
+  return keys.map(e => { const n = ((p.reacts || {})[e] || 0) + (S.mine[p.id] === e ? 1 : 0); return `<button class="${S.mine[p.id] === e ? 'mine' : ''}" data-a="react" data-x="${p.id}|${e}">${e}${n ? `<span>${n}</span>` : ''}</button>`; }).join('');
+}
+function whoLine(p, right = ''){
+  const name = p.who === 'me' ? 'Вы' : esc(PEOPLE[p.who].n);
+  return `<div class="pwho">${av(p.who)}<div><b>${name}</b>${p.who === 'fund' ? ` <span class="ver">${IC.verified}</span>` : ''}<small>${esc(p.time)}${p.stars ? ` · <span class="stars">${'★'.repeat(p.stars)}</span>` : ''}${p.private ? ' · только вы' : ''}</small></div>${right}</div>`;
+}
+function postHTML(p, isNew){
+  const cls = `post ${isNew ? 'new' : 'b'}`, st = isNew ? '' : `style="--i:${I++}"`;
+  const seed = p.id.split('').reduce((s, c) => s + c.charCodeAt(0), 0);
+  if (p.type === 'fund'){
+    const f = S.fund, pct = Math.min(100, f.raised / f.goal * 100);
+    return `<article class="${cls}" ${st}>
+      <div class="pbody" style="padding-bottom:12px">${whoLine(p, '<span class="tag2">Аккаунт подтверждён</span>')}</div>
+      ${cover('fund', 'Приют «Кошечки и собачки»', 5)}
+      <div class="pbody"><p class="ptext" style="margin-top:0">${esc(p.text)}</p>
+        <div class="prog"><i style="width:${pct}%"></i></div>
+        <div class="progl"><b>${fmt(f.raised)}</b><span>из ${fmt(f.goal)}</span></div>
+        ${f.mine ? `<div class="mineDon">${IC.heart}Вы поддержали на ${fmt(f.mine)}</div>` : ''}
+        <div class="rx">${rxBar(p)}<button>💬 <span>${p.comments}</span></button></div>
+        <button class="btn primary" style="margin-top:12px;min-height:50px" data-a="donate">${IC.heart}Поддержать сбор</button>
+      </div></article>`;
+  }
+  if (p.type === 'donation'){
+    return `<article class="${cls}" ${st}><div class="pbody">${whoLine(p)}
+      <p class="ptext">${esc(p.text)}</p>
+      <button class="mini" data-a="donate"><span class="tile" style="background:#F6E3C9">🐕</span><span><b>Сбор на лечение Шарика</b><small>Кошечки и собачки · собрано ${fmt(S.fund.raised)}</small></span><span class="go">Тоже помочь</span></button>
+      <div class="rx">${rxBar(p)}</div></div></article>`;
+  }
+  if (p.type === 'event'){
+    const e = p.ev, own = p.who === 'me';
+    return `<article class="${cls}" ${st}>${cover(p.place, own ? 'Вы организатор' : 'Тренер Анна Ли', seed)}
+      <div class="pbody">${whoLine(p)}
+        <p class="ptext"><b>${esc(e.n)}</b></p>
+        <div class="evrows"><span>${IC.cal}${esc(e.when)}</span><span>${IC.pin}${esc(e.where)}</span><span>${IC.bag}${e.price ? fmt(e.price) + ' · ' + e.pay.toLowerCase() : 'Бесплатно'}</span></div>
+        ${own ? `<div class="withline">Покажем людям с интересами: ${esc(e.tags.join(', ').toLowerCase())}${e.inv.length ? ` · приглашены ${e.inv.map(first).join(', ')}` : ''}</div>` : ''}
+        <div class="rx">${rxBar(p)}</div>
+        ${own ? `<div class="st paid" style="display:inline-block;margin-top:12px">Опубликовано · записались ${e.going}</div>` : `<button class="btn ${S.mine['go_' + p.id] ? 'secondary' : 'dark'}" style="margin-top:12px;min-height:48px" data-a="signup" data-x="${p.id}">${S.mine['go_' + p.id] ? 'Вы записаны' : 'Записаться'}</button>`}
+      </div></article>`;
+  }
+  if (p.type === 'plan'){
+    return `<article class="${cls}" ${st}>${cover(p.place, p.sub, seed)}
+      <div class="pbody">${whoLine(p)}<p class="ptext">${esc(p.text)}</p>
+      <div class="withline"><span class="stack">${['me', ...p.with].map(av).join('')}</span>${esc(p.badge)}</div>
+      <div class="rx">${rxBar(p)}</div>
+      ${p.who === 'me' && p.planIdx !== undefined ? `<button class="btn secondary" style="margin-top:12px;min-height:46px;font-size:14px" data-a="openPlan" data-x="${p.planIdx}">Открыть план</button>` : ''}</div></article>`;
+  }
+  const pl = PLACES[p.place];
+  const split = p.split && has('split') ? `<div class="withline"><span class="stack">${av(p.who)}${p.split.map(av).join('')}</span>Разделили счёт на ${p.split.length + 1}</div>` : '';
+  return `<article class="${cls}" ${st}>${cover(p.place, p.who === 'me' ? p.when || 'Сегодня' : pl.k, seed)}
+    <div class="pbody">${whoLine(p, `<span class="amt ${p.show && p.amount ? '' : 'hid'}">${p.show && p.amount ? fmt(p.amount) : 'сумма скрыта'}</span>`)}
+      ${p.text ? `<p class="ptext">${esc(p.text)}</p>` : ''}${split}<div class="rx">${rxBar(p)}</div></div></article>`;
+}
+const canPlus = () => has('loans') || has('events') || has('plan');
+function scrFeed(){
+  const posts = S.posts.map(p => postHTML(p, p.id === S.myPost)).join('');
+  const planHint = has('plan') && !S.plans.length ? `<div ${b('newcard')}><span class="ic">${IC.plan}</span><div><b>Новое: планы с друзьями</b><span>Поездка, концерт или ужин — выбирайте вместе</span></div><button class="btn primary" style="min-height:40px;width:auto;padding:8px 14px;font-size:14px" data-a="planStart">Начать</button></div>` : '';
+  return {body:`<div class="pad"><div ${b('feedh')}><h2>Лента</h2>${canPlus() ? `<button class="plusbtn" data-a="plus" aria-label="Создать">${IC.plus}</button>` : '<span>истории друзей</span>'}</div>${planHint}${posts}${feedGate() ? `<div class="feedend">${S.feedEnd ? 'Вы посмотрели всю ленту' : 'Это конец ленты'}</div>` : ''}<div style="height:${allDone() ? 90 : 10}px"></div></div>`, tabs:true};
+}
+function scrBuys(){
+  const rows = [];
+  if (S.paid) rows.push({e:S.bill === 'yoga' ? '🧘' : '🫓', c:'#F6E3C9', n:PLACES[BILLS[S.bill].place].n, s:'Сегодня', a:myPart() + (S.tipDone ? tipSum() : 0)});
+  if (S.fund.mine) rows.push({e:'🐕', c:'#FFE1B8', n:'Сбор на лечение Шарика', s:'Сегодня · благотворительность', a:S.fund.mine});
+  S.plans.filter(p => p.done && p.cost).forEach(p => rows.push({e:PLACES[p.type].e, c:'#DCE1F2', n:p.title, s:'Сегодня · ' + p.doneText, a:p.cost}));
+  rows.push({e:'☕', c:'#EADFD6', n:'Кофейня «Зерно»', s:'Вчера, 09:12', a:390}, {e:'🛒', c:'#E1EDD5', n:'Перекрёсток', s:'Вчера, 20:40', a:1640}, {e:'🚕', c:'#DCE1F2', n:'Такси', s:'10 октября', a:412});
+  return {body:`<div class="pad"><div ${b('feedh')}><h2>Покупки</h2><span>октябрь</span></div><div ${b('card', 'padding:2px 16px')}>${rows.map(r => `<div class="buy"><span class="ic" style="background:${r.c}">${r.e}</span><div>${esc(r.n)}<br><small>${esc(r.s)}</small></div><b>−${fmt(r.a)}</b></div>`).join('')}</div></div>`, tabs:true};
+}
+function scrMe(){
+  const mine = S.posts.filter(p => p.who === 'me');
+  const L = S.loans, inMine = L.mine.filter(l => l.status === 'active').reduce((s, l) => s + left(l), 0), inOwe = L.owe.filter(l => l.status === 'active').reduce((s, l) => s + left(l), 0);
+  const rows = [];
+  if (has('loans')) rows.push(`<button class="menu" data-a="openLoans"><span class="ic">${IC.loan}</span><div><b>Мои займы</b><small>Вам должны ${fmt(inMine)} · вы должны ${fmt(inOwe)}</small></div>${IC.chev}</button>`);
+  if (has('events')) rows.push(`<button class="menu" data-a="openPage" data-x="eventNew"><span class="ic">${IC.cal}</span><div><b>Мои мероприятия</b><small>${S.events.length ? S.events.length + ' созданных' : 'Создать мероприятие'}</small></div>${IC.chev}</button>`);
+  if (has('plan')) rows.push(`<button class="menu" data-a="${S.plans.length ? 'openPage' : 'planStart'}" ${S.plans.length ? 'data-x="plans"' : ''}><span class="ic">${IC.plan}</span><div><b>Планы с друзьями</b><small>${S.plans.length ? S.plans.map(p => p.title).join(', ') : 'Запланировать'}</small></div>${IC.chev}</button>`);
+  return {body:`<div class="pad"><div ${b('feedh')}><h2>Профиль</h2></div>
+    <div ${b('card', 'display:flex;gap:14px;align-items:center')}><span class="av" style="width:56px;height:56px;font-size:20px;background:#5B47E0;color:#fff">Я</span><div><b style="font-size:18px">Вы</b><br><span style="color:var(--muted);font-size:13px">${mine.length} в ленте · 12 друзей</span></div></div>
+    ${rows.length ? `<div ${b('card', 'padding:4px 16px;margin-top:12px')}>${rows.join('')}</div>` : ''}
+    <div ${b('lbl')}>Ваши истории</div>
+    ${mine.length ? mine.map(p => postHTML(p, false)).join('') : `<div ${b('empty')}>Оплатите счёт и сохраните вечер — он появится здесь.</div>`}</div>`, tabs:true};
+}
+
+/* ===================== страницы ===================== */
+function pgNotifs(){
+  return {body:`<div class="pad">${backBtn()}<div ${b('h2')}>Уведомления</div>
+    ${S.notifs.length ? S.notifs.map(n => { const N = NOTIFS[n.id]; return `<button ${b(`notif ${n.read ? '' : 'unread'}`)} data-a="notif" data-x="${n.id}"><span class="ic">${IC[N.icon]}</span><div><b>${esc(N.title)}</b><span>${esc(N.text)}</span><small>${n.time}</small></div></button>`; }).join('') : `<div ${b('empty')}>Пока ничего нового</div>`}</div>`};
+}
+function pgLoanReq(){
+  const st = S.loans.vova;
+  const body = `<div class="pad">${backBtn()}
+    <div ${b('loanhero')}>${av('vova')}<div class="h2" style="font-size:28px;margin-top:14px">Ваш друг Владимир просит дать ему в долг</div></div>
+    <div ${b('card')}>
+      <div class="bigsum">${fmt(1500)}</div>
+      <div class="kv"><span>Вернуть до</span><b>01.11.2027</b></div>
+      <div class="kv"><span>Проценты</span><b><span class="free">Без процентов</span></b></div>
+      <div class="kv"><span>Вернёт</span><b>${fmt(1500)}, ровно столько же</b></div>
+      <div class="quote">«Зарплату задерживают, к ноябрю точно верну»</div>
+    </div>
+    <p ${b('subt', 'margin-top:14px')}>Мы сами напомним участникам, когда придёт время вернуть долг.</p></div>`;
+  const foot = st === 'pending'
+    ? `<div class="two"><button class="btn secondary" data-a="vovaNo">Отказать</button><button class="btn primary" data-a="vovaYes">Дать в долг</button></div>`
+    : `<div class="st ${st === 'given' ? 'paid' : ''}" style="text-align:center;padding:12px">${st === 'given' ? 'Вы дали в долг 1 500 ₽' : 'Вы отказали'}</div>`;
+  return {body, foot};
+}
+function loanCard(l, side){
+  const open = S.open === l.id, closed = l.status !== 'active';
+  const rest = left(l);
+  const stTxt = l.status === 'pending' ? 'ждём ответа' : l.status === 'forgiven' ? 'долг прощён' : l.status === 'closed' ? 'погашен' : `до ${l.due}`;
+  let more = '';
+  if (open && !closed && l.status !== 'pending'){
+    more = `<div class="more">
+      <div class="kv"><span>Дата начала</span><b>${l.start}</b></div>
+      <div class="kv"><span>Сумма займа</span><b>${fmt(l.amount)}</b></div>
+      <div class="kv"><span>Частичные возвраты</span><b>${l.parts.length ? l.parts.map(p => `${p[0]}: ${fmt(p[1])}`).join('<br>') : 'не было'}</b></div>
+      ${l.src ? `<div class="kv"><span>Откуда долг</span><b>${esc(l.src)}</b></div>` : ''}
+      ${l.note ? `<div class="kv"><span>Комментарий</span><b>${esc(l.note)}</b></div>` : ''}
+      ${side === 'mine'
+        ? `<div class="two" style="margin-top:12px"><button class="btn secondary" style="min-height:48px;font-size:14px" data-a="remind" data-x="${l.id}" ${l.reminded ? 'disabled' : ''}>${l.reminded ? 'Напомнили' : 'Напомнить о долге'}</button><button class="btn ghost" style="color:var(--red);min-height:48px;font-size:14px" data-a="forgiveAsk" data-x="${l.id}">Простить долг</button></div>`
+        : `<button class="btn primary" style="margin-top:12px;min-height:50px" data-a="repayAsk" data-x="${l.id}">Вернуть долг</button>`}
+    </div>`;
+  }
+  return `<div ${b(`lcard ${closed && l.status !== 'pending' ? 'closed' : ''}`)}><button class="top2" data-a="toggleLoan" data-x="${l.id}">${av(l.who)}<div><b>${esc(PEOPLE[l.who].n)}</b><small>${l.src ? esc(l.src) + ' · ' : ''}${stTxt}</small></div><span class="lamt">${fmt(closed && l.status !== 'pending' ? l.amount : rest)}${l.returned && !closed ? `<small>из ${fmt(l.amount)}</small>` : ''}</span></button>${more}</div>`;
+}
+function pgLoans(){
+  const L = S.loans, t = S.loanTab;
+  const list = t === 'mine' ? L.mine : L.owe;
+  const sum = arr => arr.filter(l => l.status === 'active').reduce((s, l) => s + left(l), 0);
+  const body = `<div class="pad">${backBtn()}
+    <div ${b('h2')}>Мои займы</div>
+    <div ${b('sumrow')}><div><small>Должны мне</small><b>${fmt(sum(L.mine))}</b></div><div><small>Должен я</small><b>${fmt(sum(L.owe))}</b></div></div>
+    <div ${b('seg', 'margin:14px 0')}><button class="${t === 'mine' ? 'on' : ''}" data-a="loanTab" data-x="mine">Должны мне</button><button class="${t === 'owe' ? 'on' : ''}" data-a="loanTab" data-x="owe">Должен я</button></div>
+    ${list.map(l => loanCard(l, t)).join('') || `<div ${b('empty')}>Здесь пусто</div>`}
+    ${t === 'owe' ? `<button ${b('card row', 'margin-top:6px;padding:14px 16px;text-align:left')} data-a="autoDebit"><span>Автосписание после зарплаты<small>Зарплатная карта банка «Онегин» привязана. В день зарплаты долги погасятся сами.</small></span><span class="switch ${L.autoDebit ? 'on' : ''}"></span></button>` : ''}
+    <p ${b('subt', 'margin-top:14px;font-size:13px')}>Займы между друзьями только без процентов. Нажмите на карточку, чтобы увидеть детали.</p></div>`;
+  return {body, foot:`<button class="btn dark" data-a="openPage" data-x="borrow">Взять в долг</button>`};
+}
+function pgBorrow(){
+  const d = S.draft || (S.draft = {kind:'borrow', who:null, amount:'', due:1, comment:''});
+  const a = +d.amount || 0, over = a > 5000;
+  const dues = [['Через неделю','19.10.2026'],['Через 2 недели','26.10.2026'],['Через месяц','12.11.2026']];
+  const body = `<div class="pad">${backBtn()}
+    <div ${b('h2')}>Взять в долг</div><p ${b('subt')}>Без процентов: вернёте ровно столько, сколько взяли.</p>
+    <div ${b('lbl')}>У кого</div>
+    <div class="friends">${FRIENDS.map(f => `<button ${b(`fr ${d.who === f ? 'on' : ''}`)} data-a="dWho" data-x="${f}">${av(f)}<div>${esc(PEOPLE[f].n)}</div><span class="box">${d.who === f ? IC.tick : ''}</span></button>`).join('')}</div>
+    <div ${b('lbl')}>${d.who ? `Сообщение для ${genitive(d.who) === 'Маши' ? 'Маши' : genitive(d.who)}` : 'Сообщение другу'}, по желанию</div>
+    <textarea ${b('field')} id="dComment" placeholder="Напишите, зачем нужны деньги и как вернёте">${esc(d.comment)}</textarea>
+    <div ${b('chips')}>${['Верну частями','Срочно нужно на лимитированный винил'].map(x => `<button class="chip" data-a="dCom" data-x="${x}">${x}</button>`).join('')}</div>
+    <div ${b('lbl')}>Сколько, до 5 000 ₽ за раз</div>
+    <input ${b('inputbig')} id="dAmount" inputmode="numeric" placeholder="0 ₽" value="${esc(d.amount)}" aria-label="Сумма">
+    <div class="err" id="dErr">${over ? 'Не больше 5 000 ₽ за раз' : ''}</div>
+    <div ${b('chips')}>${[1000,2000,3000,5000].map(v => `<button class="chip" data-a="dAmt" data-x="${v}">${fmt(v)}</button>`).join('')}</div>
+    <div ${b('lbl')}>Когда вернёте</div>
+    <div ${b('seg')}>${dues.map((x, i) => `<button class="${d.due === i ? 'on' : ''}" data-a="dDue" data-x="${i}">${x[0]}</button>`).join('')}</div>
+    <div ${b('small muted', 'margin-top:6px;font-size:12px;color:var(--muted)')}>Дата возврата: ${dues[d.due][1]}</div>
+</div>`;
+  return {body, foot:`<button class="btn primary" id="dSend" data-a="borrowSend" ${d.who && a > 0 && !over ? '' : 'disabled'}>Попросить ${a > 0 && !over ? fmt(a) : ''}</button>`};
+}
+function pgYogaAsk(){
+  return {body:`<div class="pad">${backBtn()}
+    <div ${b('post')}>${cover('yoga', '05 сентября, 08:00 · Парк Горького', 3)}</div>
+    <div ${b('h2', 'font-size:28px')}>Удалось посетить мероприятие?</div>
+    <p ${b('subt', 'font-size:15px')}>Вы записывались на мероприятие «Йога в парке с профессиональным тренером», которое прошло 05 сентября.</p>
+    <div ${b('card')}><div class="kv"><span>Тренер</span><b>Анна Ли</b></div><div class="kv"><span>Стоимость</span><b>${fmt(900)}, постоплата</b></div></div></div>`,
+    foot:`<div class="two"><button class="btn secondary" data-a="yogaNo">Нет</button><button class="btn primary" data-a="yogaYes">Да, был(а)</button></div>`};
+}
+function pgEventNew(){
+  const d = (S.draft && S.draft.kind === 'event') ? S.draft : (S.draft = {kind:'event', name:'Йога на рассвете', when:0, where:'Парк Горького, у фонтана', paid:true, price:800, pay:'Предоплата', inv:[], tags:['Йога','ЗОЖ']});
+  const whens = ['Сб, 26 октября, 08:00','Вс, 27 октября, 09:00','Ср, 30 октября, 08:00'];
+  const body = `<div class="pad">${backBtn()}
+    <div ${b('h2')}>Новое мероприятие</div><p ${b('subt')}>Пост увидят люди с похожими интересами и те, кого вы пригласите.</p>
+    <div ${b('lbl')}>Название</div><input ${b('input')} id="eName" value="${esc(d.name)}">
+    <div ${b('lbl')}>Когда</div><div ${b('chips')}>${whens.map((w, i) => `<button class="chip ${d.when === i ? 'on' : ''}" data-a="eWhen" data-x="${i}">${w}</button>`).join('')}</div>
+    <div ${b('lbl')}>Где</div><input ${b('input')} id="eWhere" value="${esc(d.where)}">
+    <div ${b('lbl')}>Стоимость</div>
+    <div ${b('seg')}><button class="${!d.paid ? 'on' : ''}" data-a="ePaid" data-x="0">Бесплатно</button><button class="${d.paid ? 'on' : ''}" data-a="ePaid" data-x="1">Платно</button></div>
+    ${d.paid ? `<div ${b('chips')}>${[500,800,1200].map(v => `<button class="chip ${d.price === v ? 'on' : ''}" data-a="ePrice" data-x="${v}">${fmt(v)}</button>`).join('')}</div>
+    <div ${b('lbl')}>Условия оплаты</div><div ${b('seg')}>${['Предоплата','Постоплата'].map(x => `<button class="${d.pay === x ? 'on' : ''}" data-a="ePay" data-x="${x}">${x}</button>`).join('')}</div>` : ''}
+    <div ${b('lbl')}>Пригласить друзей, по желанию</div>
+    <div ${b('chips')}>${FRIENDS.map(f => `<button class="chip ${d.inv.includes(f) ? 'on' : ''}" data-a="eInv" data-x="${f}">${first(f)}</button>`).join('')}</div>
+    <div ${b('lbl')}>Интересы аудитории</div>
+    <div ${b('chips')}>${['Йога','ЗОЖ','Спорт','Утро','Медитация'].map(x => `<button class="chip ${d.tags.includes(x) ? 'on' : ''}" data-a="eTag" data-x="${x}">${x}</button>`).join('')}</div></div>`;
+  return {body, foot:`<button class="btn primary" data-a="eventPublish">Опубликовать мероприятие</button>`};
+}
+function pgPlanType(){
+  const T = [['trip','Совместная поездка','Билеты через ТуТу.ру, жильё и общий бюджет'],['culture','Культурный выход','Концерты, выставки, музеи, экскурсии из Афиши'],['eat','Совместно поесть','Выбрать место и время, позвать друзей']];
+  return {body:`<div class="pad">${backBtn()}<div ${b('h2')}>Запланировать совместное мероприятие</div><p ${b('subt')}>Что делаем?</p>
+    <div class="ptype">${T.map(t => `<button ${b()} data-a="planType" data-x="${t[0]}"><span class="ic" style="background:linear-gradient(135deg,${PLACES[t[0]].g[0]},${PLACES[t[0]].g[1]})">${PLACES[t[0]].e}</span><div><b>${t[1]}</b><small>${t[2]}</small></div>${IC.chev}</button>`).join('')}</div></div>`};
+}
+function pgPlanNew(){
+  const d = S.draft;
+  const t = d.type;
+  let pick = '';
+  if (t === 'trip') pick = `<div ${b('lbl')}>Куда</div><input ${b('input')} id="pDest" value="${esc(d.dest)}" placeholder="Любой город, можно за границей"><div ${b('chips')}>${DESTS.map(x => `<button class="chip ${d.dest === x ? 'on' : ''}" data-a="pDest" data-x="${x}">${x}</button>`).join('')}</div>`;
+  if (t === 'culture') pick = `<div ${b('lbl')}>Афиша банка «Онегин»</div><div class="optgroup">${AFISHA.map(a => `<button ${b(`fr ${d.ev === a.id ? 'on' : ''}`)} data-a="pEv" data-x="${a.id}"><span class="tile" style="background:#EDE3F2">${a.e}</span><div>${esc(a.n)}<small>${esc(a.d)} · ${esc(a.where)} · ${fmt(a.price)}</small></div><span class="box">${d.ev === a.id ? IC.tick : ''}</span></button>`).join('')}</div>`;
+  if (t === 'eat') pick = `<div ${b('lbl')}>Куда идём</div><div class="optgroup">${EAT.map(a => `<button ${b(`fr ${d.place === a.id ? 'on' : ''}`)} data-a="pPlace" data-x="${a.id}"><span class="tile" style="background:#F6E3C9">${a.e}</span><div>${esc(a.n)}<small>${esc(a.k)}</small></div><span class="box">${d.place === a.id ? IC.tick : ''}</span></button>`).join('')}</div>
+    <div ${b('lbl')}>Когда</div><div ${b('chips')}>${['Пт, 19:30','Сб, 13:00','Вс, 18:00'].map(x => `<button class="chip ${d.when === x ? 'on' : ''}" data-a="pWhen" data-x="${x}">${x}</button>`).join('')}</div>`;
+  const ok = d.friends.length && (t !== 'trip' || d.dest.trim()) && (t !== 'culture' || d.ev) && (t !== 'eat' || (d.place && d.when));
+  const body = `<div class="pad">${backBtn()}<div ${b('h2')}>${PLACES[t].k}</div>
+    <div ${b('lbl')}>Название, по желанию</div><input ${b('input')} id="pTitle" value="${esc(d.title)}" placeholder="${t === 'trip' ? 'Например, Казань на выходные' : t === 'culture' ? 'Например, джаз в пятницу' : 'Например, ужин в пятницу'}">
+    ${pick}
+    <div ${b('lbl')}>Кого зовём</div>
+    <div class="friends">${FRIENDS.map(f => `<button ${b(`fr ${d.friends.includes(f) ? 'on' : ''}`)} data-a="pFriend" data-x="${f}">${av(f)}<div>${esc(PEOPLE[f].n)}</div><span class="box">${d.friends.includes(f) ? IC.tick : ''}</span></button>`).join('')}</div></div>`;
+  return {body, foot:`<button class="btn primary" data-a="planCreate" ${ok ? '' : 'disabled'}>Создать план и пригласить</button>`};
+}
+function pgPlan(){
+  const P = S.plan, ppl = ['me', ...P.friends];
+  const head = `<div class="pad">${backBtn()}<div ${b('planhead')}><span class="ic" style="background:linear-gradient(135deg,${PLACES[P.type].g[0]},${PLACES[P.type].g[1]})">${PLACES[P.type].e}</span><div><b>${esc(P.title)}</b><small>${esc(PLACES[P.type].k)}</small></div></div>
+    <div ${b('withline', 'margin:4px 0 14px')}><span class="stack">${ppl.map(av).join('')}</span>${ppl.length} участника${P.type !== 'trip' ? ` · ${P.friends.filter(f => P.acc[f]).length} из ${P.friends.length} приняли` : ''}</div>`;
+  let body = '', foot = '';
+  if (P.type === 'trip'){
+    const tabs = `<div ${b('seg')}>${[['tickets','Билеты'],['stay','Жильё'],['budget','Бюджет']].map(x => `<button class="${P.view === x[0] ? 'on' : ''}" data-a="pView" data-x="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+    if (P.view === 'tickets'){
+      const opts = P.options.map(o => {
+        const votes = ppl.filter(p => o.votes.includes(p)), all = votes.length === ppl.length;
+        return `<div ${b(`opt ${all ? 'agreed' : ''} ${P.bought === o.id ? 'agreed' : ''}`)}><div class="r1"><span class="kind">${o.kind} · ТуТу.ру</span><b>${fmt(o.price)}</b></div>
+          <div class="ot">${esc(o.t)}</div><div class="od">${esc(o.d)}</div>
+          <div class="r2"><span class="stack">${votes.map(av).join('') || '<small style="color:var(--muted)">пока никто</small>'}</span><small>${o.by ? 'предложил' + (o.by === 'masha' || o.by === 'liza' ? 'а' : '') + ' ' + first(o.by) : 'предложили вы'}</small>
+          ${P.bought ? '' : `<button class="votebtn ${o.votes.includes('me') ? 'on' : ''}" data-a="vote" data-x="${o.id}">${o.votes.includes('me') ? 'Вы за' : 'Я за'}</button>`}</div>
+          ${P.bought === o.id ? `<div class="seats">${P.seats.map(s => `<span>${s}</span>`).join('')}</div><small style="color:var(--green);font-weight:600">Билеты куплены всем, места рядом: ${esc(P.seatText)}</small>` : ''}</div>`;
+      }).join('');
+      body = head + tabs + `<div style="height:12px"></div>` + '<div class="optgroup blk">' + opts + '</div>' + (P.bought ? '' : `<button ${b('btn secondary', 'min-height:48px;margin-top:4px')} data-a="tutuMore">+ Предложить вариант с ТуТу.ру</button>`) + '</div>';
+      const agreed = P.options.find(o => ppl.every(p => o.votes.includes(p)));
+      foot = P.bought ? (P.posted ? (P.stay ? `<button class="btn secondary" data-a="pView" data-x="budget">Смотреть бюджет</button>` : `<button class="btn primary" data-a="pView" data-x="stay">Забронировать жильё</button>`) : `<button class="btn primary" data-a="planPostAsk">Поделиться планом</button>`) : agreed ? `<button class="btn primary" data-a="buy" ${S.busy ? 'disabled' : ''}>${S.busy ? '<span class="spin"></span>Покупаем…' : `Все согласны · купить всем ${fmt(agreed.price * ppl.length)}`}</button>` : `<div class="lock" style="padding:8px 0">Когда все проголосуют за один вариант, его можно купить сразу на всех</div>`;
+    } else if (P.view === 'stay'){
+      body = head + tabs + `<div style="height:12px"></div>` + staysFor(P.dest).map(s => `<div ${b(`opt ${P.stay === s.id ? 'agreed' : ''}`)}><div class="r1"><span class="kind">Жильё</span><b>${fmt(s.price)}</b></div><div class="ot">${esc(s.t)}</div><div class="od">${esc(s.d)} · ${fmt(s.price / ppl.length)} с человека</div>
+        <div class="r2"><span></span>${P.stay === s.id ? '<span class="st paid">Забронировано</span>' : `<button class="votebtn" data-a="stay" data-x="${s.id}">Забронировать</button>`}</div></div>`).join('') + '</div>';
+    } else {
+      const tk = P.bought ? P.options.find(o => o.id === P.bought).price * ppl.length : 0, st = P.stay ? staysFor(P.dest).find(s => s.id === P.stay).price : 0;
+      const rows = [['Билеты', tk], ['Жильё', st], ['Еда, примерно', 3000 * ppl.length], ['Развлечения, примерно', 1500 * ppl.length]];
+      const tot = rows.reduce((s, r) => s + r[1], 0);
+      body = head + tabs + `<div ${b('card', 'margin-top:12px')}>${rows.map(r => `<div class="kv"><span>${r[0]}</span><b>${r[1] ? fmt(r[1]) : '—'}</b></div>`).join('')}<div class="kv tot"><span>Всего</span><b>${fmt(tot)}</b></div><div class="kv"><span>С человека</span><b>${fmt(tot / ppl.length)}</b></div></div>
+        <p ${b('subt', 'margin-top:12px;font-size:13px')}>Траты по поездке собираются сюда автоматически. В конце бюджет можно разделить, как счёт.</p></div>`;
+    }
+  } else {
+    const isC = P.type === 'culture', ev = isC ? AFISHA.find(a => a.id === P.ev) : EAT.find(a => a.id === P.place);
+    body = head + `<div ${b('opt')}><div class="r1"><span class="kind">${isC ? 'Афиша банка «Онегин»' : 'Ресторан'}</span>${isC ? `<b>${fmt(ev.price)}</b>` : ''}</div><div class="ot">${ev.e} ${esc(ev.n)}</div><div class="od">${isC ? esc(ev.d) + ' · ' + esc(ev.where) : esc(P.when) + ' · ' + esc(ev.k)}</div></div>
+      <div ${b('lbl')}>Приглашения</div><div ${b('card', 'padding:6px 16px')}>${P.friends.map(f => `<div class="req">${av(f)}<div>${esc(PEOPLE[f].n)}</div><span class="st ${P.acc[f] ? 'paid' : ''}">${P.acc[f] ? 'Идёт' : 'Приглашение отправлено'}</span></div>`).join('')}</div>
+      ${P.done ? `<div ${b('opt agreed', 'margin-top:12px')}>${isC ? `<div class="seats">${P.seats.map(s => `<span>${s}</span>`).join('')}</div>` : ''}<small style="color:var(--green);font-weight:600">${esc(P.doneText)}</small></div>` : ''}</div>`;
+    const allAcc = P.friends.every(f => P.acc[f]);
+    foot = P.done ? (P.posted ? '' : `<button class="btn primary" data-a="planPostAsk">Поделиться планом</button>`)
+      : `<button class="btn primary" data-a="buy" ${allAcc && !S.busy ? '' : 'disabled'}>${S.busy ? '<span class="spin"></span>Оформляем…' : !allAcc ? 'Ждём ответа друзей…' : isC ? `Купить билеты всем · ${fmt(ev.price * ppl.length)}` : `Забронировать стол на ${ppl.length}`}</button>`;
+  }
+  return {body, foot};
+}
+
+
+const PRE = [
+  {k:'О СЕРВИСЕ', h:'Ясень — место, где покупки становятся историями',
+   p:['Ужин с друзьями, концерт, поездка на выходные: в Ясене можно поделиться тем, где вы были и что понравилось, и посмотреть, куда ходят друзья.',
+      'Вы сами решаете, что публиковать и кто это увидит. Сумму можно скрыть.'],
+   pts:[['feed','Лента историй друзей'],['heart','Реакции и рекомендации мест'],['split','Общие траты с друзьями']]},
+  {k:'КТО ЗА СЕРВИСОМ', h:'Ясень работает на базе банка «Онегин»',
+   p:['Оплата, карты и переводы — банковские: их проводит банк «Онегин». А истории, лента и общение с друзьями живут в Ясене.',
+      'В прототипе деньги не списываются, все покупки и друзья ненастоящие.'],
+   pts:[['lock','Платежи проводит банк «Онегин»'],['me','Ясень видит только то, чем вы делитесь'],['bell','Напоминания и уведомления от Ясеня']]}
+];
+function scrPre(){
+  const P = PRE[S.pre];
+  return {body:`<div class="intro pre">
+    <div ${b('premark')}>${MARK}</div>
+    <span ${b('tag')}>${P.k}</span>
+    <h2 ${b()}>${P.h}</h2>
+    ${P.p.map(t => `<p ${b()}>${t}</p>`).join('')}
+    <div ${b('prepts')}>${P.pts.map(x => `<div><span class="ic">${IC[x[0]]}</span>${x[1]}</div>`).join('')}</div>
+    <div ${b('dots')}>${PRE.map((_, i) => `<i class="${i === S.pre ? 'on' : ''}"></i>`).join('')}</div>
+  </div>`, foot:`<button ${b('btn primary')} data-a="preNext">${S.pre < PRE.length - 1 ? 'Дальше' : 'Открыть Ясень'}</button>`};
+}
+function pgSituation(){ const r = scrIntro(); r.foot = `<button ${b('btn primary')} data-a="situationGo">Начать</button>`; return r; }
+function scrIntro(){
+  return {body:`<div class="intro">
+    <span ${b('tag')}>СИТУАЦИЯ</span>
+    <h2 ${b()}>Вам принесли счёт в ресторане</h2>
+    <p ${b()}>…и предложили расплатиться по карте. Оплатите счёт в «Ясене», а затем оцените, насколько эта функция для вас полезна, от 1 до 10.</p>
+    <p ${b('', 'font-size:14px')}>Деньги не списываются: это демонстрация.</p>
+    <div ${b('scene')}><div class="hero" style="height:100%">${khachapuriArt()}<div class="shade"></div><div class="cap"><b>Хачапури и вино</b><span>Пятница, ужин на двоих</span></div></div></div>
+  </div>`, foot:`<button ${b('btn primary')} data-a="start">Начать</button>`};
+}
+
+/* ===================== шторки ===================== */
+const LABELS = ['', 'Совсем не моё', 'Совсем не моё', 'Скорее нет', 'Скорее нет', 'Так себе', 'Нормально', 'Нравится', 'Нравится', 'Очень нравится', 'Хочу такое'];
+const scoreColor = v => v <= 3 ? '#9A9A92' : v <= 6 ? '#C9601B' : 'var(--brand)';
+const grip = '<div class="grip"></div>';
+function sheetHTML(){
+  const d = S.sd || {};
+  switch (S.sheet){
+  case 'save': {
+    const B = BILLS[S.bill];
+    return `<div class="sheet">${grip}<h2>${B.save}</h2>
+      <p>Покупка превратится в историю: место, компания и впечатления. Друзья увидят её в ленте, а вы решите, показывать ли сумму.</p>
+      <div class="post" style="margin-bottom:18px">${cover(B.place, B.when, 1)}</div>
+      <button class="btn primary" data-a="saveYes">Поделиться</button>${R().id === 'core' ? '' : '<button class="btn ghost" data-a="saveNo">Не публиковать</button>'}</div>`;
+  }
+  case 'rate': {
+    const r = S.rate, v = r.v;
+    return `<div class="sheet">${grip}
+      <p style="margin:0 0 6px">Функция «${esc(R().title)}»</p>
+      <h2>Насколько для вас полезна эта функция?</h2>
+      <p>Выберите оценку от 1 до 10, где 1 — совсем бесполезна, а 10 — очень полезна.</p>
+      <div class="score"><b id="scv" style="--sc:${num10(v) ? uColor(v) : 'var(--line)'}">${num10(v) ? v : '—'}</b><div><span id="scl">${num10(v) ? uLabel(v) : v === 'na' ? 'Затрудняюсь ответить' : 'Передвиньте ползунок'}</span></div></div>
+      <div class="slider ${num10(v) ? '' : 'untouched'}" id="rslider" style="--tc:${num10(v) ? uColor(v) : 'var(--brand)'}"><div class="track"><i id="trk" style="--p:${num10(v) ? (v - 1) / 9 * 100 : 0}%;background:${num10(v) ? uColor(v) : 'transparent'}"></i></div>
+        <input type="range" id="rng" min="1" max="10" step="1" value="${num10(v) ? v : 5}" aria-label="Полезность от 1 до 10"></div>
+      <div class="ticks">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button style="left:calc(17px + (100% - 34px) * ${(n - 1) / 9})" data-a="ratePick" data-x="${n}">${n}</button>`).join('')}</div>
+      <div class="ends"><span>Совсем бесполезна</span><span>Очень полезна</span></div>
+      <button class="nabtn ${v === 'na' ? 'on' : ''}" data-a="ratePick" data-x="na" aria-pressed="${v === 'na'}">Затрудняюсь ответить</button>
+      <div class="lbl">Почему? Необязательно</div>
+      <textarea class="field" id="rtext" placeholder="Что показалось полезным или лишним">${esc(r.c)}</textarea>
+      <button class="btn primary" id="rsub" style="margin-top:16px" data-a="submitRate" ${v === null ? 'disabled' : ''}>${v === null ? 'Выберите оценку' : 'Сохранить оценку'}</button></div>`;
+  }
+  case 'next': {
+    const nx = ROUNDS[S.round + 1];
+    return `<div class="sheet">${grip}<p style="margin:0 0 6px">Оценка сохранена · функция ${S.round + 2} из ${ROUNDS.length}</p>
+      <h2>${nx.id === 'split' ? 'Тот же ужин, но с новой функцией' : 'Следующая функция'}</h2>
+      <p>Опрос ещё не закончен. Попробуйте ${nx.id === 'split' ? 'сценарий ещё раз с новой функцией' : 'новую функцию'}, а потом оцените, насколько она для вас полезна.</p>
+      <div class="newf"><span class="ic">${IC[nx.icon]}</span><div><b>${esc(nx.title)}</b><span>${esc(nx.pitch)}</span></div></div>
+      <ul class="feat">${nx.tasks.map((t, i) => `<li><span>${i + 1}</span>${esc(t[1])}</li>`).join('')}</ul>
+      <button class="btn primary" data-a="nextRound">Продолжить</button></div>`;
+  }
+  case 'final':
+    return `<div class="sheet">${grip}<h2>Спасибо!</h2><p>Вот как вы оценили полезность каждой функции.</p>
+      ${trajectory()}
+      <ul class="res">${S.results.map(r => `<li><span>${esc(r.title)}</span><b style="color:${r.na ? 'var(--muted)' : uColor(r.score)};${r.na ? 'font-size:13px;font-weight:600' : ''}">${r.na ? 'затрудняюсь' : r.score + '<small style="font-size:13px;color:var(--muted);font-weight:500"> из 10</small>'}</b><small>${r.comment ? esc(r.comment) : 'без комментария'}</small></li>`).join('')}</ul>
+      <button class="btn primary" data-a="copy" style="margin-top:12px">Скопировать ответы</button><button class="btn ghost" data-a="restart">Пройти заново</button></div>`;
+  case 'plus': {
+    const items = [];
+    if (has('plan')) items.push(['planStart', 'plan', 'Запланировать совместное мероприятие', 'Поездка, культурный выход или поесть']);
+    if (has('plan') && S.plans.length) items.push(['openPage|plans', 'plan', 'Мои планы', S.plans.map(p => p.title).join(', ')]);
+    if (has('events')) items.push(['openPage|eventNew', 'cal', 'Создать мероприятие', 'Занятие, встреча, мастер-класс']);
+    if (has('loans')) items.push(['openPage|borrow', 'loan', 'Взять в долг', 'Без процентов, до 5 000 ₽'], ['openLoans', 'loan', 'Мои займы', 'Должны мне и должен я']);
+    return `<div class="sheet">${grip}<h2>Создать</h2><div class="ptype" style="margin-top:12px">${items.map(it => { const [a, x] = it[0].split('|'); return `<button data-a="${a}" ${x ? `data-x="${x}"` : ''}><span class="ic" style="background:var(--brandsoft);color:var(--brand)">${IC[it[1]]}</span><div><b>${it[2]}</b><small>${it[3]}</small></div>${IC.chev}</button>`; }).join('')}</div>
+      <button class="btn ghost" data-a="closeSheet" style="margin-top:8px">Закрыть</button></div>`;
+  }
+  case 'lend':
+    return `<div class="sheet">${grip}<h2>Подтвердите условия займа</h2><p>Деньги уйдут Владимиру сразу. Напомним ему о возврате сами.</p>
+      <div class="card" style="padding:8px 18px">
+        <div class="kv"><span>Кому</span><b>Владимир Орлов</b></div><div class="kv"><span>Сумма</span><b>${fmt(1500)}</b></div>
+        <div class="kv"><span>Вернуть до</span><b>01.11.2027</b></div><div class="kv"><span>Проценты</span><b>без процентов</b></div>
+        <div class="kv"><span>Вернёт</span><b>${fmt(1500)}</b></div><div class="kv"><span>Напоминание</span><b>за 3 дня до срока</b></div>
+        <div class="kv"><span>Списать с</span><b>Карта банка «Онегин»</b></div></div>
+      <button class="row" data-a="agree" style="margin-top:6px"><span style="text-align:left">Я даю беспроцентный займ на этих условиях</span><span class="cbox ${d.agree ? 'on' : ''}">${d.agree ? IC.tick : ''}</span></button>
+      <button class="btn primary" data-a="lendGo" ${d.agree && !S.busy ? '' : 'disabled'}>${S.busy ? '<span class="spin"></span>Переводим…' : `Перевести ${fmt(1500)}`}</button>
+      <button class="btn ghost" data-a="closeSheet">Отмена</button></div>`;
+  case 'forgive': {
+    const l = S.loans.mine.find(x => x.id === d.id);
+    return `<div class="sheet">${grip}<h2>Простить долг ${dative(l.who) === 'Маше' ? 'Маше' : dative(l.who)}?</h2><p>${first(l.who)} больше не долж${l.who === 'masha' || l.who === 'liza' ? 'на' : 'ен'} вам ${fmt(left(l))}. Это действие нельзя отменить.</p>
+      <button class="btn primary" data-a="forgiveGo">Простить долг</button><button class="btn ghost" data-a="closeSheet">Отмена</button></div>`;
+  }
+  case 'repay': {
+    const l = S.loans.owe.find(x => x.id === d.id), max = left(l), a = +d.amount || 0, bad = a <= 0 || a > max;
+    return `<div class="sheet">${grip}<h2>Вернуть долг ${dative(l.who)}</h2><p>Осталось вернуть ${fmt(max)}. Можно вернуть часть, остаток останется в займах.</p>
+      <input class="inputbig" id="repayAmount" inputmode="numeric" value="${esc(d.amount)}" aria-label="Сумма возврата">
+      <div class="err" id="repErr">${a > max ? `Больше долга: максимум ${fmt(max)}` : ''}</div>
+      <div class="chips"><button class="chip" data-a="repAmt" data-x="${max}">Всю сумму</button><button class="chip" data-a="repAmt" data-x="${Math.round(max / 2)}">Половину</button></div>
+      <button class="btn primary" id="repGo" style="margin-top:16px" data-a="repayGo" ${bad || S.busy ? 'disabled' : ''}>${S.busy ? '<span class="spin"></span>Переводим…' : `Вернуть ${bad ? '' : fmt(a)}`}</button>
+      <button class="btn ghost" data-a="closeSheet">Отмена</button></div>`;
+  }
+  case 'donate': {
+    if (d.stage === 'thanks') return `<div class="sheet">${grip}<div class="success" style="padding-top:4px"><div class="circ" style="animation:pop .5s cubic-bezier(.2,1.4,.4,1) both">${IC.check}</div><small>Спасибо! Вы помогли Шарику</small><div class="sum">${fmt(d.sent)}</div></div>
+      <h2 style="font-size:22px">Рассказать друзьям, что вы поддержали сбор?</h2><p>В ленте появится пост, и о Шарике узнает больше людей. Сумму не покажем.</p>
+      <button class="btn primary" data-a="donShare">Опубликовать в ленте</button><button class="btn ghost" data-a="donSkip">Не сейчас</button></div>`;
+    const a = +d.amount || 0;
+    return `<div class="sheet">${grip}<div class="pwho" style="margin-bottom:14px">${av('fund')}<div><b>Кошечки и собачки</b> <span class="ver">${IC.verified}</span><small>Сбор на лечение Шарика</small></div></div>
+      <h2>Поддержать сбор</h2>
+      <div class="chips" style="margin:6px 0 10px">${[100,300,500,1000].map(v => `<button class="chip ${a === v ? 'on' : ''}" data-a="donAmt" data-x="${v}">${fmt(v)}</button>`).join('')}</div>
+      <input class="inputbig" id="donAmount" inputmode="numeric" value="${esc(d.amount)}" placeholder="Своя сумма" aria-label="Сумма">
+      <div class="lbl">Комментарий, по желанию</div>
+      <textarea class="field" id="donComment" placeholder="Поправляйся, Шарик!">${esc(d.comment || '')}</textarea>
+      <button class="btn primary" id="donGo" style="margin-top:16px" data-a="donSend" ${a > 0 && !S.busy ? '' : 'disabled'}>${S.busy ? '<span class="spin"></span>Отправляем…' : `Отправить ${a > 0 ? fmt(a) : ''}`}</button>
+      <div class="lock" style="margin-top:8px">${IC.lock}Демо-оплата · деньги не списываются</div></div>`;
+  }
+  case 'tutu': {
+    const P = S.plan, pool = tutuFor(P.dest).filter(o => !P.options.some(x => x.id === o.id));
+    return `<div class="sheet">${grip}<h2>Варианты с ТуТу.ру</h2><p>${esc(P.dest)}, 14–17 ноября, на ${P.friends.length + 1}</p>
+      ${pool.length ? pool.map(o => `<button class="opt" style="width:100%;text-align:left" data-a="tutuPick" data-x="${o.id}"><div class="r1"><span class="kind">${o.kind}</span><b>${fmt(o.price)}</b></div><div class="ot">${esc(o.t)}</div><div class="od">${esc(o.d)}</div></button>`).join('') : '<div class="empty">Все варианты уже в плане</div>'}
+      <button class="btn ghost" data-a="closeSheet">Закрыть</button></div>`;
+  }
+  case 'planPost': {
+    const P = S.plan;
+    return `<div class="sheet">${grip}<h2>Выложить пост о плане?</h2><p>Друзья увидят, куда вы собрались, и смогут присоединиться.</p>
+      <div class="post" style="margin-bottom:18px">${cover(P.type, planPostText(P).sub, 9)}<div class="pbody"><p class="ptext" style="margin:0">${esc(planPostText(P).text)}</p></div></div>
+      <button class="btn primary" data-a="planPostYes">Опубликовать</button><button class="btn ghost" data-a="planPostNo">Не сейчас</button></div>`;
+  }
+  }
+  return '';
+}
+const uColor = n => n <= 4 ? 'var(--red)' : n <= 6 ? '#D98A00' : 'var(--green)';
+const num10 = v => typeof v === 'number';
+const uLabel = v => v <= 2 ? 'Совсем бесполезна' : v <= 4 ? 'Скорее бесполезна' : v <= 6 ? 'Средне' : v <= 8 ? 'Полезна' : 'Очень полезна';
+function bindRate(){
+  const rng = document.getElementById('rng'); if (!rng) return;
+  const set = () => {
+    const v = +rng.value; S.rate.v = v;
+    const rs = document.getElementById('rslider'); rs.classList.remove('untouched'); rs.style.setProperty('--tc', uColor(v));
+    const scv = document.getElementById('scv'); scv.textContent = v; scv.style.setProperty('--sc', uColor(v));
+    scv.classList.remove('bump'); void scv.offsetWidth; scv.classList.add('bump');
+    document.getElementById('scl').textContent = uLabel(v);
+    const trk = document.getElementById('trk'); trk.style.setProperty('--p', (v - 1) / 9 * 100 + '%'); trk.style.background = uColor(v);
+    document.querySelector('.nabtn').classList.remove('on');
+    const sub = document.getElementById('rsub'); sub.disabled = false; sub.textContent = 'Сохранить оценку';
+  };
+  rng.addEventListener('input', set);
+  rng.addEventListener('pointerup', set);
+  rng.addEventListener('keyup', set);
+}
+const resText = r => r.na ? 'затрудняюсь ответить' : `${r.score} из 10`;
+function trajectory(){
+  const ds = S.results; if (!ds.length) return '';
+  const w = 320, rowH = 26, h = ds.length * rowH + 8, x0 = 140, bwMax = 150;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="margin:6px 0 10px" role="img" aria-label="Оценки полезности по функциям">
+    ${ds.map((r, i) => { const y = 4 + i * rowH, bw = r.na ? 0 : r.score / 10 * bwMax;
+      return `<text x="0" y="${y + 15}" font-size="11" fill="var(--muted)">${esc(r.title.length > 22 ? r.title.slice(0, 21) + '…' : r.title)}</text>
+      <rect x="${x0}" y="${y + 3}" width="${bwMax}" height="16" rx="4" fill="var(--soft)"/>
+      ${r.na ? `<text x="${x0 + 6}" y="${y + 15}" font-size="11" fill="var(--muted)">затрудняюсь</text>` : `<rect x="${x0}" y="${y + 3}" width="${bw}" height="16" rx="4" fill="${uColor(r.score)}"/><text x="${x0 + bw + 5}" y="${y + 15}" font-size="11" font-weight="700" fill="${uColor(r.score)}">${r.score}</text>`}`; }).join('')}</svg>`;
+}
+function planPostText(P){
+  if (P.type === 'trip') return {text:`Едем в ${P.dest}! Билеты уже куплены, места рядом`, sub:`${P.dest}, 14–17 ноября`, badge:'Поездка · билеты куплены'};
+  if (P.type === 'culture'){ const e = AFISHA.find(a => a.id === P.ev); return {text:`Идём на «${e.n}». Кто с нами?`, sub:e.d, badge:'Билеты куплены, сидим рядом'}; }
+  const e = EAT.find(a => a.id === P.place); return {text:`Собираемся в «${e.n}», ${P.when}`, sub:`${e.n} · ${P.when}`, badge:'Стол забронирован'};
+}
+
+/* ===================== анкета до прототипа ===================== */
+const SURVEY = [
+  {id:'sex', t:'Укажите ваш пол', k:'one', o:['Мужской','Женский','Предпочитаю не указывать']},
+  {id:'age', t:'Ваш возраст', k:'one', o:['18–24','25–34','35–44','45–54','55–60','Более 60']},
+  {id:'city', t:'В каком городе вы фактически проживаете?', k:'one', o:['Москва или Санкт-Петербург','Другой город с населением более 1 млн человек','Другой город с населением от 500 тыс. до 1 млн человек','Другой город с населением от 100 тыс. до 500 тыс. человек','Город с населением менее 100 тыс. человек','Посёлок городского типа']},
+  {id:'nets', t:'Какими социальными сетями вы пользуетесь и как часто?', k:'grid', hint:'Отметьте вариант в каждой строке',
+   rows:['ВКонтакте','Telegram','Одноклассники','YouTube','Rutube','Дзен','Instagram','TikTok','Pinterest','MAX'],
+   cols:['Несколько раз в день','Раз в день','Несколько раз в неделю','Реже','Не пользуюсь']},
+  {id:'do', t:'Что вы обычно делаете в социальных сетях?', k:'many', none:'Ничего из перечисленного',
+   o:['Просматриваю общую ленту публикаций','Смотрю публикации родственников и друзей','Смотрю короткие видео','Читаю группы и каналы','Ставлю отметки «Нравится» и другие реакции','Пишу комментарии','Сохраняю интересные публикации','Размещаю свои записи, фотографии или видео','Размещаю короткие публикации, которые исчезают через некоторое время','Общаюсь в личных сообщениях','Ищу информацию о местах, товарах или услугах','Ничего из перечисленного']},
+  {id:'open', t:'Что может побудить вас открыть публикацию или рассмотреть её внимательнее?', k:'many', none:'Обычно не открываю публикации', other:'Другое',
+   o:['Её разместил знакомый человек','В ней красивое изображение','В ней интересное или знакомое место','В ней показан интересный товар','В ней есть полезная рекомендация','У публикации много реакций','У публикации много комментариев','Её переслал знакомый человек','В ней есть скидка или выгода','Другое','Обычно не открываю публикации']},
+  {id:'post', t:'Как часто вы размещаете свои записи, фотографии или видео?', k:'one',
+   o:['Каждый день или почти каждый день','Несколько раз в неделю','Примерно раз в неделю','Несколько раз в месяц','Примерно раз в месяц','Реже одного раза в месяц','Раньше размещал(а), но сейчас не размещаю','Никогда не размещал(а)']},
+  {id:'places', t:'Как часто вы рассказываете в социальных сетях или сообщениях о местах, где бываете?', k:'one', o:['Почти каждый раз','Часто','Иногда','Редко','Никогда']},
+  {id:'placeKinds', t:'О каких местах вы обычно рассказываете?', k:'many', other:'Другое', show:a => a.places !== 'Никогда',
+   o:['Кафе и рестораны','Магазины','Парки','Театры, кинотеатры и музеи','Концерты и другие мероприятия','Отели','Места отдыха','Города и страны','Спортивные места','Салоны красоты','Медицинские организации','Место работы или учёбы','Место проживания','Другое']},
+  {id:'buys', t:'Как часто вы рассказываете в социальных сетях другим людям о своих покупках?', k:'one', o:['Почти после каждой покупки','Часто','Иногда','Редко','Никогда']},
+  {id:'buyKinds', t:'О каких покупках вы обычно рассказываете?', k:'many', other:'Другое', show:a => a.buys !== 'Никогда',
+   o:['Одежда и обувь','Электроника и бытовая техника','Товары для дома','Еда и напитки','Косметика','Товары для детей','Спортивные товары','Книги','Билеты в кино, театр и на другие мероприятия','Путешествия','Необычные или редкие товары','Подарки','Услуги','Другое']},
+  {id:'buyWhat', t:'Что именно вы обычно показываете или рассказываете о покупке?', k:'many', show:a => a.buys !== 'Никогда',
+   o:['Фотографию товара','Название товара','Место покупки','Производителя','Своё мнение','Причину покупки','Цену','Размер скидки','Ссылку на товар','Фотографию чека']},
+  {id:'barriers', t:'Что мешает вам рассказывать о покупках?', k:'many', none:'Ничего не мешает', other:'Другое',
+   o:['Не вижу в этом смысла','Считаю покупки личным делом','Не хочу показывать своё материальное положение','Не хочу указывать цену','Не хочу выглядеть хвастливым человеком','Опасаюсь осуждения или зависти','Опасаюсь мошенничества','Не хочу показывать свои привычки','Не хочу, чтобы приложение использовало эту информацию для рекламы','Не уверен(а), кто увидит публикацию','Не хочу тратить время','Ничего не мешает','Другое']},
+  {id:'audience', t:'Кому вы готовы показывать информацию о покупках?', k:'one', o:['Всем пользователям','Друзьям в приложении','Только близким людям','Участникам выбранной группы','Только отдельным людям','Никому']},
+  {id:'split', t:'Приходится ли вам делить счета при посещении ресторана, кафе, мероприятия и т. д. в группе друзей или знакомых?', k:'one', o:['Да, постоянно','Да, иногда','Нет']},
+  {id:'splitTools', t:'Считаете ли вы удобными инструменты, которыми сейчас делите счета: обычный банковский перевод, сплит-функции в приложениях банков и т. д.?', k:'one', show:a => a.split !== 'Нет',
+   o:['Да, инструменты полностью удобны','Да, инструменты в основном удобны','Нет, инструменты неудобны','Обычно не делю счета']}
+];
+const visQs = () => SURVEY.filter(q => !q.show || q.show(S.answers));
+function answered(q){
+  const a = S.answers[q.id];
+  if (q.k === 'one') return !!a;
+  if (q.k === 'many') return Array.isArray(a) && a.length > 0 && (!q.other || !a.includes(q.other) || !!(S.answers[q.id + '_other'] || '').trim());
+  return !!a && q.rows.every((_, i) => a[i] !== undefined);
+}
+function ansText(q){
+  if (q.show && !q.show(S.answers)) return q.id === 'splitTools' ? 'Обычно не делю счета (вопрос пропущен)' : '— (вопрос пропущен)';
+  const a = S.answers[q.id];
+  if (!a) return '—';
+  if (q.k === 'one') return a;
+  if (q.k === 'many') return a.map(x => x === q.other ? `${x}: ${(S.answers[q.id + '_other'] || '').trim()}` : x).join('; ');
+  return q.rows.map((r, i) => `${r} — ${q.cols[a[i]]}`).join('; ');
+}
+let lastSvKey = '';
+function renderSurvey(){
+  const root = document.getElementById('sv');
+  const key = 'q' + S.qi, anim = key !== lastSvKey; lastSvKey = key;
+  const head = `<header class="svhead"><div class="svwrap"><div class="svtitle">Исследование: социальные функции в банковских приложениях</div></div></header>`;
+  let main, foot = '';
+  if (S.qi < 0){
+    main = `<div class="svcard">
+      <div class="svkicker">Анкета участника</div>
+      <h1>Как вы делитесь местами, покупками и счетами</h1>
+      <p>Добрый день! Мы проводим исследование о том, как люди пользуются социальными сетями, рассказывают о местах и покупках и делят счета с друзьями.</p>
+      <p>Сначала ответьте на ${SURVEY.length} вопросов (если какие-то к вам не относятся, мы их пропустим). Затем вы попробуете прототип приложения и оцените его функции.</p>
+      <div class="svfacts"><div><b>3–4 мин</b><span>на анкету</span></div><div><b>Анонимно</b><span>без имени и контактов</span></div><div><b>Обобщённо</b><span>ответы анализируются только в сумме</span></div></div>
+    </div>`;
+    foot = `<button class="svbtn primary" data-a="svStart">Начать опрос</button>`;
+  } else if (S.qi >= visQs().length){
+    main = `<div class="svcard">
+      <div class="svkicker">Анкета пройдена</div>
+      <h1>Дальше — кликабельный прототип</h1>
+      <p>Спасибо за ответы! Сейчас откроется прототип приложения. Это простая тестовая страница: она не собирает ваших персональных данных. Вам не нужно вводить имя, телефон или данные карты.</p>
+      <p>Все деньги, карты, друзья и покупки в прототипе ненастоящие, ничего не списывается.</p>
+      <div class="svfacts"><div><b>Без личных данных</b><span>ни имени, ни контактов</span></div><div><b>Понарошку</b><span>деньги и покупки выдуманы</span></div><div><b>Просто кликайте</b><span>и оценивайте функции</span></div></div>
+    </div>`;
+    foot = `<button class="svbtn" data-a="svBack">Назад</button><button class="svbtn primary" data-a="svGo">Перейти к прототипу</button>`;
+  } else {
+    const qs = visQs(), q = qs[S.qi], a = S.answers[q.id];
+    let opts = '';
+    if (q.k === 'grid'){
+      opts = `<div class="svstack">${q.rows.map((r, ri) => `<div class="svsrow"><b>${esc(r)}</b><div class="svchips">${q.cols.map((c, ci) => `<button class="svchip ${a && a[ri] === ci ? 'on' : ''}" data-a="svGrid" data-x="${ri}|${ci}">${esc(c)}</button>`).join('')}</div></div>`).join('')}</div>`;
+    } else {
+      opts = q.o.map((o, i) => { const on = q.k === 'one' ? a === o : (a || []).includes(o);
+        return `<button class="svopt ${on ? 'on' : ''}" data-a="svPick" data-x="${i}"><span class="mk ${q.k === 'many' ? 'sq' : ''}"></span><span>${esc(o)}</span></button>` +
+          (on && o === q.other ? `<input class="svinput" id="svOther" placeholder="Напишите свой вариант" value="${esc(S.answers[q.id + '_other'] || '')}">` : ''); }).join('');
+    }
+    const pct = (S.qi + 1) / qs.length * 100;
+    main = `<div class="svprog"><span>Вопрос ${S.qi + 1} из ${qs.length}</span><i><em style="width:${pct}%"></em></i></div>
+      <div class="svcard"><div class="svnum">${S.qi + 1}</div><h2>${esc(q.t)}</h2>
+      <div class="svhint">${q.hint || (q.k === 'many' ? 'Можно выбрать несколько вариантов' : 'Выберите один вариант')}</div>${opts}</div>`;
+    foot = `<button class="svbtn" data-a="svBack">Назад</button><button class="svbtn primary" id="svNext" data-a="svNext" ${answered(q) ? '' : 'disabled'}>${S.qi === qs.length - 1 ? 'Завершить анкету' : 'Далее'}</button>`;
+  }
+  const y = window.scrollY;
+  root.innerHTML = `${head}<main class="svwrap svmain ${anim ? 'svanim' : ''}">${main}<div class="svfoot">${foot}</div></main>
+    <footer class="svwrap svfine">Участие добровольное. Вы можете прервать опрос в любой момент.</footer>`;
+  if (anim) window.scrollTo(0, 0); else window.scrollTo(0, y);
+}
+
+/* ===================== отправка результатов и экран благодарности ===================== */
+// Адрес бэкенда для приёма ответов. Пока пусто — ничего не отправляется.
+const RESULTS_URL = '/api/results';
+const PLAN_NAMES = {trip:'Поездка', culture:'Культурный выход', eat:'Поесть вместе'};
+const SID = (SAVED && SAVED.sid) || Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+function saveProgress(){
+  try {
+    if (S.screen === 'thanks'){ localStorage.removeItem(PROGRESS_KEY); return; }
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({t:Date.now(), sid:SID, ov:ORDER_VARIANT, screen:S.screen, qi:S.qi, pre:S.pre, answers:S.answers, results:S.results}));
+  } catch(e){}
+}
+function restoreProgress(){
+  if (!SAVED) return false;
+  S.answers = SAVED.answers || {};
+  S.results = Array.isArray(SAVED.results) ? SAVED.results : [];
+  if (SAVED.screen === 'survey'){ S.screen = 'survey'; S.qi = typeof SAVED.qi === 'number' ? SAVED.qi : -1; return S.qi >= 0; }
+  if (SAVED.screen === 'pre'){ S.screen = 'pre'; S.pre = SAVED.pre || 0; return true; }
+  if (SAVED.screen === 'app' || SAVED.screen === 'intro'){
+    const r = Math.min(S.results.length, ROUNDS.length - 1);
+    S.results = S.results.slice(0, r);
+    startRound(r);
+    return true;
+  }
+  return false;
+}
+function resultsPayload(){
+  const survey = {};
+  SURVEY.forEach(q => { survey[q.id] = {question:q.t, answer:ansText(q)}; });
+  return {
+    sid:SID,
+    completed:S.screen === 'thanks',
+    finishedAt:new Date().toISOString(),
+    orderVariant:ORDER_VARIANT,
+    order:ROUNDS.map(r => r.id),
+    survey,
+    ratings:S.results.map((r, i) => ({round:ROUNDS[i].id, title:r.title, score:r.na ? null : r.score, hardToSay:!!r.na, comment:r.comment})),
+    planPicks:S.planPicks || [],
+    plans:S.plans.map(P => {
+      const n = P.friends.length + 1, trip = P.type === 'trip';
+      const what = trip ? P.dest : P.type === 'culture' ? (AFISHA.find(a => a.id === P.ev) || {}).n : (EAT.find(a => a.id === P.place) || {}).n;
+      const tk = trip ? P.options.find(o => o.id === P.bought) : null;
+      const st = trip && P.stay ? staysFor(P.dest).find(s => s.id === P.stay) : null;
+      return {type:PLAN_NAMES[P.type], title:P.title, what:what || '', when:trip ? '14–17 ноября' : P.type === 'culture' ? (AFISHA.find(a => a.id === P.ev) || {}).d || '' : P.when || '',
+        friends:P.friends.length, people:n, done:!!P.done,
+        ticket:tk ? `${tk.kind}, ${tk.t}, ${tk.price} ₽` : '', tutuAdded:P.tutuAdded || 0,
+        stay:st ? `${st.t}, ${st.price} ₽` : '', sawStay:!!P.sawStay, sawBudget:!!P.sawBudget,
+        cost:P.cost || 0, post:P.postChoice || 'не дошёл до поста'};
+    })
+  };
+}
+async function submitResults(){
+  const data = resultsPayload();
+  window.YASEN_RESULTS = data;
+  if (!RESULTS_URL) return;
+  try {
+    await fetch(RESULTS_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data), keepalive:true});
+  } catch(e){ /* сеть недоступна — ответы останутся в window.YASEN_RESULTS */ }
+}
+const LEAF = '<svg viewBox="0 0 40 80" aria-hidden="true"><path d="M20 2C33 18 36 42 20 78 4 42 7 18 20 2z" fill="currentColor"/><path d="M20 10v64M20 26l-7-6M20 26l7-6M20 40l-8-6M20 40l8-6M20 54l-7-5M20 54l7-5" stroke="rgba(0,0,0,.18)" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
+function renderThanks(){
+  const root = document.getElementById('thx');
+  if (root.dataset.on) return;
+  root.dataset.on = '1';
+  // силуэт ясеня: детерминированное ветвление
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const paths = [], tips = [];
+  const grow = (x, y, ang, len, w, d) => {
+    const bend = (rnd() - .5) * .35;
+    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+    const cx = x + Math.cos(ang + bend) * len * .55, cy = y + Math.sin(ang + bend) * len * .55;
+    paths.push({path:`M${x.toFixed(1)} ${y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`, w, dp:d, len});
+    if (d >= 8 || len < 7){ tips.push([x2, y2, ang]); return; }
+    const n = d < 2 ? 2 : (rnd() < .3 ? 3 : 2);
+    for (let k = 0; k < n; k++){
+      const spread = (n === 2 ? (k ? 1 : -1) * (.32 + rnd() * .2) : (k - 1) * (.42 + rnd() * .1));
+      grow(x2, y2, ang + spread - .04 * Math.sign(Math.cos(ang)), len * (.7 + rnd() * .12), Math.max(.8, w * .66), d + 1);
+    }
+  };
+  grow(200, 400, -Math.PI / 2, 92, 15, 0);
+  // лист на правой ветке, примерно на середине кроны
+  const tip = tips.filter(t => t[1] > 120 && t[1] < 220).sort((a, b) => b[0] - a[0])[0] || tips[0];
+  const [tx, ty] = tip, landX = 232, landY = 396, dx = landX - tx, dy = landY - ty;
+  const fallKF = `@keyframes leafFall{
+    0%{transform:translate(0,0) rotate(0)}
+    14%{transform:translate(${(dx * .08 + 26).toFixed(0)}px,${(dy * .12).toFixed(0)}px) rotate(38deg)}
+    32%{transform:translate(${(dx * .28 - 30).toFixed(0)}px,${(dy * .33).toFixed(0)}px) rotate(-28deg)}
+    52%{transform:translate(${(dx * .5 + 24).toFixed(0)}px,${(dy * .56).toFixed(0)}px) rotate(34deg)}
+    72%{transform:translate(${(dx * .74 - 16).toFixed(0)}px,${(dy * .8).toFixed(0)}px) rotate(-18deg)}
+    88%{transform:translate(${(dx * .92 + 6).toFixed(0)}px,${(dy * .95).toFixed(0)}px) rotate(40deg)}
+    100%{transform:translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) rotate(78deg)}}`;
+  const branches = paths.map(p => `<path d="${p.path}" stroke-width="${p.w.toFixed(1)}" pathLength="1" style="animation-delay:${(.25 + p.dp * .17).toFixed(2)}s"/>`).join('');
+  root.innerHTML = `<style>${fallKF}</style>
+    <div class="thx-c">
+      <svg class="ash" viewBox="0 0 400 420" aria-hidden="true">
+        <ellipse cx="200" cy="402" rx="150" ry="10" class="ground"/>
+        <g class="branches" fill="none" stroke-linecap="round">${branches}</g>
+        <g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})">
+          <g class="lf-fall"><g class="lf-wind"><g class="lf-pop">
+            <g transform="rotate(-28) scale(.55) translate(-20 0)"><path d="M20 2C33 18 36 42 20 78 4 42 7 18 20 2z" class="leaf"/><path d="M20 6v68M20 26l-7-6M20 26l7-6M20 40l-8-6M20 40l8-6M20 54l-7-5M20 54l7-5" class="vein"/></g>
+          </g></g></g>
+        </g>
+      </svg>
+      <h1>Спасибо, что прошли тест!</h1>
+      <p>Ваши ответы сохранены и очень помогут нам сделать сервис лучше.</p>
+      <small>Окно можно закрыть</small>
+    </div>`;
+}
+
+
+/* ===================== подсказки: подсветка нужной кнопки ===================== */
+function hintSel(){
+  if (S.screen !== 'app' || !R().mission || ['rate','next'].includes(S.sheet) || S.publishing || S.busy) return null;
+  if (allDone()) return S.sheet ? null : '.mission.ready';
+  const t = R().tasks.find(t => !isDone(t[0])); if (!t) return null;
+  const k = t[0], pg = page() ? page().p : null, sh = S.sheet;
+  const viaPlus = item => sh === 'plus' ? item : (!pg && S.tab === 'feed') ? '.plusbtn' : !pg ? '[data-a="tab"][data-x="feed"]' : '[data-a="pop"]';
+  switch (k){
+  case 'loanAnswer':
+    if (sh === 'lend') return S.sd && S.sd.agree ? '[data-a="lendGo"]' : '[data-a="agree"]';
+    if (pg === 'loanReq') return '[data-a="vovaYes"]';
+    if (pg === 'notifs') return '[data-a="notif"][data-x="vova"]';
+    return S.push ? '.push' : '[data-a="bell"]';
+  case 'loanRepay': {
+    if (sh === 'repay') return '#repGo';
+    if (pg === 'loans'){
+      if (S.loanTab !== 'owe') return '[data-a="loanTab"][data-x="owe"]';
+      const l = S.loans.owe.find(l => l.status === 'active');
+      return l && S.open === l.id ? '[data-a="repayAsk"]' : l ? `[data-a="toggleLoan"][data-x="${l.id}"]` : null;
+    }
+    if (!pg && S.tab === 'me') return '[data-a="openLoans"]';
+    return viaPlus('[data-a="openLoans"]');
+  }
+  case 'loanBorrow': {
+    if (pg === 'borrow'){ const d = S.draft || {}; if (!d.who) return '[data-a="dWho"]'; if (!(+d.amount > 0) || +d.amount > 5000) return '#dAmount'; return '#dSend'; }
+    if (pg === 'loans') return '[data-a="openPage"][data-x="borrow"]';
+    return viaPlus('[data-a="openPage"][data-x="borrow"]');
+  }
+  case 'donate':
+    if (sh === 'donate') return '#donGo';
+    return !pg && S.tab === 'feed' ? '[data-a="donate"]' : !pg ? '[data-a="tab"][data-x="feed"]' : '[data-a="pop"]';
+  case 'donateShare':
+    return null; // делиться или нет — решает человек
+  case 'yoga':
+    if (sh === 'save') return null; // публикация добровольная — не подталкиваем
+    if (pg === 'yogaAsk') return '[data-a="yogaYes"]';
+    if (pg === 'notifs') return '[data-a="notif"][data-x="yoga"]';
+    if (S.bill === 'yoga' && S.tab === 'bill' && !pg) return ({bill:'[data-a="toPay"]', pay:'[data-a="pay"]', tips:'[data-a="tipGo"]', story:'[data-a="publish"]'})[S.flow] || null;
+    return S.push ? '.push' : '[data-a="bell"]';
+  case 'eventNew':
+    if (pg === 'eventNew') return '[data-a="eventPublish"]';
+    return viaPlus('[data-a="openPage"][data-x="eventNew"]');
+  case 'planDone': {
+    if (pg === 'planType') return '[data-a="planType"]';
+    if (pg === 'planNew'){
+      const d = S.draft;
+      if (d.type === 'culture' && !d.ev) return '[data-a="pEv"]';
+      if (d.type === 'eat' && !d.place) return '[data-a="pPlace"]';
+      if (d.type === 'eat' && !d.when) return '[data-a="pWhen"]';
+      if (!d.friends.length) return '[data-a="pFriend"]';
+      return '[data-a="planCreate"]';
+    }
+    if (pg === 'plan'){
+      const P = S.plan;
+      if (P.type === 'trip' && P.view !== 'tickets') return '[data-a="pView"][data-x="tickets"]';
+      if (P.type === 'trip' && !P.options.some(o => o.votes.includes('me'))) return '[data-a="vote"]';
+      return '[data-a="buy"]';
+    }
+    if (!pg && S.tab === 'feed' && document.querySelector('[data-a="planStart"]')) return '[data-a="planStart"]';
+    return viaPlus('[data-a="planStart"]');
+  }
+  case 'planPost':
+    if (sh === 'planPost') return null;
+    if (pg === 'plan') return '[data-a="planPostAsk"]';
+    return null;
+  }
+  return null;
+}
+let hintT, lastHint = '';
+function applyHints(){
+  clearTimeout(hintT);
+  hintT = setTimeout(() => {
+    document.querySelectorAll('#app .hl').forEach(e => e.classList.remove('hl', 'hlgroup'));
+    const sel = hintSel(); if (!sel) { lastHint = ''; hideCoach(); return; }
+    const all = [...document.querySelectorAll((S.sheet ? '#app .sheet ' : '#app ') + sel)].filter(e => e.offsetParent !== null && !e.disabled);
+    let el = all[0];
+    if (!el) { hideCoach(); return; }
+    if (all.length > 1){
+      // несколько вариантов: обводим их общий блок целиком
+      let g = el.parentElement;
+      while (g && !all.every(e => g.contains(e))) g = g.parentElement;
+      if (g && !g.matches('.pad,.scroll,#app,.sheet,.intro')){ el = g; el.classList.add('hlgroup'); }
+    }
+    if (!el.classList.contains('push')) el.classList.add('hl');
+    if (sel !== lastHint && el.closest('.scroll')) el.scrollIntoView({block:'nearest', behavior:'smooth'});
+    lastHint = sel;
+    if (el.classList.contains('push') && el.classList.contains('pin')) setTimeout(() => { if (document.body.contains(el)) showCoach(el, coachText(el, sel, false)); }, 1700);
+    else showCoach(el, coachText(el, sel, all.length > 1));
+  }, 700);
+}
+/* подпись-подсказка рядом с подсвеченной кнопкой */
+function coachText(el, sel, group){
+  const a = (el.dataset && el.dataset.a) || '';
+  if (group) return el.querySelector('.fr .box, .sopt') || /pFriend|dWho/.test(sel) ? 'Выберите вариант' : 'Выберите один из вариантов';
+  if (el.matches('input,textarea')) return 'Введите сумму здесь';
+  if (el.classList.contains('push')) return 'Нажмите на уведомление';
+  if (a === 'bell') return 'Откройте уведомления';
+  if (a === 'tab') return 'Перейдите в эту вкладку';
+  if (el.classList.contains('plusbtn')) return 'Нажмите «+», чтобы создать';
+  if (a === 'pop') return 'Вернитесь назад';
+  if (a === 'rate' || el.classList.contains('ready')) return 'Задания выполнены — оцените';
+  if (a === 'agree') return 'Подтвердите условия';
+  if (a === 'planPostAsk') return 'Решите, делиться ли планом';
+  if (a === 'toggleLoan') return 'Откройте карточку';
+  if (a === 'loanTab' || a === 'pView') return 'Откройте эту вкладку';
+  return 'Нажмите сюда';
+}
+let coachEl = null, coachTarget = null;
+function hideCoach(){ if (coachEl) coachEl.classList.remove('on'); coachTarget = null; }
+function showCoach(el, text){
+  const app = document.getElementById('app');
+  if (!coachEl || !app.contains(coachEl)){ coachEl = document.createElement('div'); coachEl.className = 'coach'; coachEl.setAttribute('role', 'status'); app.appendChild(coachEl); }
+  coachEl.innerHTML = `<span>${esc(text)}</span><i></i>`;
+  coachTarget = el; placeCoach(); requestAnimationFrame(() => coachEl && coachEl.classList.add('on'));
+  const sc = app.querySelector('.scroll');
+  if (sc && !sc.dataset.coach){ sc.dataset.coach = '1'; sc.addEventListener('scroll', () => requestAnimationFrame(placeCoach), {passive:true}); }
+}
+function placeCoach(){
+  if (!coachEl || !coachTarget || !document.body.contains(coachTarget)) { if (coachEl) coachEl.classList.remove('on'); return; }
+  const app = document.getElementById('app').getBoundingClientRect(), r = coachTarget.getBoundingClientRect();
+  const sc = coachTarget.closest('.scroll');
+  if (sc){ const sr = sc.getBoundingClientRect(); if (r.bottom < sr.top + 10 || r.top > sr.bottom - 10){ coachEl.style.visibility = 'hidden'; return; } }
+  coachEl.style.visibility = '';
+  const w = coachEl.offsetWidth, h = coachEl.offsetHeight;
+  let x = r.left - app.left + r.width / 2 - w / 2;
+  x = Math.max(10, Math.min(app.width - w - 10, x));
+  const above = r.top - app.top > h + 24;
+  const y = above ? r.top - app.top - h - 12 : r.bottom - app.top + 12;
+  coachEl.style.left = x + 'px'; coachEl.style.top = y + 'px';
+  coachEl.classList.toggle('below', !above);
+  const ax = Math.max(14, Math.min(w - 14, r.left - app.left + r.width / 2 - x));
+  coachEl.querySelector('i').style.left = ax + 'px';
+}
+window.addEventListener('resize', () => requestAnimationFrame(placeCoach));
+
+/* «листайте вниз», если на экране есть что прокручивать */
+const scrolledScreens = new Set();
+function setupScrollCue(app, key){
+  const sc = app.querySelector('.scroll'); if (!sc) return;
+  const cue = document.createElement('button');
+  cue.className = 'scue'; cue.type = 'button'; cue.setAttribute('aria-label', 'Прокрутить вниз');
+  cue.innerHTML = '<span>Листайте вниз</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  app.appendChild(cue);
+  const place = () => {
+    const dock = app.querySelector('.dock');
+    const bottom = Math.min(sc.offsetTop + sc.offsetHeight, dock ? dock.offsetTop : 1e9);
+    cue.style.top = (bottom - 46) + 'px';
+  };
+  const check = () => {
+    const more = sc.scrollHeight - sc.clientHeight - sc.scrollTop > 40;
+    if (sc.scrollTop > 60) scrolledScreens.add(key);
+    cue.classList.toggle('on', more && !scrolledScreens.has(key) && !S.sheet);
+  };
+  cue.addEventListener('click', () => sc.scrollBy({top:sc.clientHeight * 0.7, behavior:'smooth'}));
+  sc.addEventListener('scroll', () => requestAnimationFrame(check), {passive:true});
+  place(); setTimeout(() => { place(); check(); }, S.build ? 0 : 900);
+  setTimeout(() => { place(); check(); }, 2600);
+}
+
+/* ===================== отрисовка ===================== */
+function pgPlans(){
+  const st = P => P.done ? P.doneText + (P.type === 'trip' && P.stay ? ', жильё забронировано' : '') : P.type === 'trip' ? 'идёт голосование за билеты' : 'ждём ответа друзей';
+  return {body:`<div class="pad">${backBtn()}<div ${b('h2')}>Планы с друзьями</div><p ${b('subt')}>Возвращайтесь в план, чтобы докупить, забронировать или посмотреть бюджет.</p>
+    <div class="ptype">${S.plans.map((P, i) => `<button ${b()} data-a="openPlan" data-x="${i}"><span class="ic" style="background:linear-gradient(135deg,${PLACES[P.type].g[0]},${PLACES[P.type].g[1]})">${PLACES[P.type].e}</span><div><b>${esc(P.title)}</b><small>${esc(st(P))}</small><span class="stack" style="margin-top:6px">${['me', ...P.friends].map(av).join('')}</span></div>${IC.chev}</button>`).join('')}</div></div>`,
+    foot:`<button class="btn dark" data-a="planStart">Запланировать новое</button>`};
+}
+const PAGES = {situation:pgSituation, plans:pgPlans, notifs:pgNotifs, loanReq:pgLoanReq, loans:pgLoans, borrow:pgBorrow, yogaAsk:pgYogaAsk, eventNew:pgEventNew, planType:pgPlanType, planNew:pgPlanNew, plan:pgPlan};
+let lastKey = '', lastSheet = null, lastPush = null;
+function render(){
+  saveProgress();
+  if (S.screen === 'thanks'){ document.body.classList.remove('svmode'); document.body.classList.add('thxmode'); renderThanks(); return; }
+  if (S.screen === 'survey'){ document.body.classList.add('svmode'); renderSurvey(); return; }
+  document.body.classList.remove('svmode');
+  I = 0;
+  const app = document.getElementById('app');
+  const unread = S.notifs.filter(n => !n.read).length;
+  const bell = S.screen === 'app' && (has('loans') || has('events')) ? `<button ${b('ibtn bell')} data-a="bell" aria-label="Уведомления">${IC.bell}${unread ? `<span class="badge">${unread}</span>` : ''}</button>` : '';
+  const head = `<header class="top"><span ${b('logo2')}>${MARK}</span><span ${b('ttl')}>Ясень<small class="by">сервис банка «Онегин»</small></span><span ${b('demo')}>демо</span>${bell}<button ${b('ibtn')} data-a="restart" aria-label="Начать заново">${IC.restart}</button></header>`;
+  let mission = '';
+  if (S.screen === 'app' && R().mission){
+    if (allDone()) mission = `<button ${b('mission ready')} data-a="rate">Задания выполнены · оценить</button>`;
+    else { const ts = R().tasks, k = ts.findIndex(t => !isDone(t[0])); mission = `<button ${b('mission')} data-a="missionGo"><span class="k">${k + 1}/${ts.length}</span><span class="t">${esc(ts[k][1])}</span>${ts[k][2] ? `<span class="go">${IC.chev}</span>` : ''}</button>`; }
+  }
+  let sc, pg = page();
+  if (S.screen === 'survey') sc = scrSurvey();
+  else if (S.screen === 'pre') sc = scrPre();
+  else if (S.screen === 'intro') sc = scrIntro();
+  else if (pg) sc = PAGES[pg.p]();
+  else if (S.tab === 'bill') sc = ({bill:scrBill, split:scrSplit, pay:scrPay, tips:scrTips, story:scrStory})[S.flow]();
+  else sc = ({feed:scrFeed, buys:scrBuys, me:scrMe})[S.tab]();
+
+  const key = [S.screen, S.qi, S.pre, S.tab, S.flow, S.round, S.bill, pg ? pg.p + S.stack.length : ''].join('|');
+  const anim = key !== lastKey, build = S.build; S.build = false;
+  const old = app.querySelector('.scroll'), top = old && !anim ? old.scrollTop : 0;
+  const tabs = sc.tabs ? `<nav ${b('tabbar')}>${[['bill','Счёт',IC.bill],['feed','Лента',IC.feed],['buys','Покупки',IC.bag],['me','Профиль',IC.me]].map(([k, l, ic]) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-a="tab" data-x="${k}">${k === 'bill' && !S.paid && !S.noBill ? '<span class="dot"></span>' : ''}${ic}${l}</button>`).join('')}</nav>` : '';
+  const dock = sc.tabs && !R().mission && S.screen === 'app' && (allDone() || feedGate()) && !S.splash && !S.sheet && !S.results[S.round];
+  const sheetAnim = S.sheet && S.sheet !== lastSheet;
+  const pushAnim = S.push && S.push !== lastPush;
+  const splash = S.splash && build;
+  app.className = 'app' + (anim ? ' anim' : '') + (build ? ' build' : '') + (splash ? ' late' : '');
+  app.innerHTML = `${head}${mission}<main class="scroll">${sc.body}</main>${sc.foot ? `<div class="foot">${sc.foot}</div>` : ''}${tabs}
+    ${dock ? dockHTML(pg) : ''}
+    ${splash ? `<div class="splash"><div class="sp-in">${MARK}<b>Ясень</b><small>сервис банка «Онегин»</small><span class="sp-bar"><i></i></span></div></div>` : ''}
+    ${S.push ? `<button class="push ${pushAnim ? 'pin' : ''}" data-a="pushTap"><span class="pic">${MARK}</span><div><small>ЯСЕНЬ · сейчас</small><b>${esc(NOTIFS[S.push].title)}</b><span>${esc(NOTIFS[S.push].text)}</span></div></button>` : ''}
+    ${S.publishing ? `<div class="overlay"><div><b>Публикуем вашу историю</b><div class="bar"><i></i></div></div></div>` : ''}
+    ${S.sheet ? `<div class="scrim ${sheetAnim ? 'sanim' : ''}" data-a="scrim">${sheetHTML()}</div>` : ''}`;
+  const nw = app.querySelector('.scroll'); if (nw) nw.scrollTop = top;
+  if (anim) countUps(build ? 1700 : 250);
+  lastKey = key; lastSheet = S.sheet; lastPush = S.push;
+  if (S.sheet === 'rate') bindRate();
+  if (splash) setTimeout(() => { S.splash = false; render(); }, 2900);
+  watchFeed(app, pg);
+  coachEl = null; coachTarget = null;
+  if (S.screen === 'app' && !(S.tab === 'feed' && !pg && R().id !== 'feed')) setupScrollCue(app, key);
+  applyHints();
+  renderSide();
+}
+const feedGate = () => R().id === 'feed';
+function dockHTML(pg){
+  if (feedGate() && !S.feedEnd){
+    if (S.tab === 'feed' && !pg) return `<div class="dock"><div><b>Долистайте ленту до конца</b><small>Оценка откроется, когда посмотрите все посты</small><span class="dprog"><i id="dprog" style="width:${S.feedProg || 0}%"></i></span></div><button disabled>Оценить</button></div>`;
+    return `<div class="dock"><div><b>Загляните в ленту</b><small>Долистайте её до конца, чтобы оценить</small></div><button data-a="tab" data-x="feed">В ленту</button></div>`;
+  }
+  return `<div class="dock ${feedGate() ? 'quick' : ''}"><div><b>Как вам механика?</b><small>${feedGate() ? 'Вы посмотрели всю ленту' : 'Оцените, насколько функция полезна'}</small></div><button data-a="rate">Оценить</button></div>`;
+}
+function watchFeed(app, pg){
+  if (!feedGate() || S.feedEnd || S.tab !== 'feed' || pg || S.screen !== 'app') return;
+  const sc = app.querySelector('.scroll'); if (!sc) return;
+  const check = () => {
+    const max = sc.scrollHeight - sc.clientHeight, pr = max <= 0 ? 100 : Math.min(100, sc.scrollTop / max * 100);
+    S.feedProg = Math.max(S.feedProg || 0, pr);
+    const el = document.getElementById('dprog'); if (el) el.style.width = S.feedProg + '%';
+    if (pr >= 97 && !S.feedEnd){ S.feedEnd = true; done('feedEnd'); sc.removeEventListener('scroll', check); render(); toast('Лента просмотрена. Можно оценить'); }
+  };
+  sc.addEventListener('scroll', check, {passive:true});
+}
+function countUps(delay){
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.dataset.count, dur = 900; el.textContent = '0';
+    setTimeout(() => { const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = num(to * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, delay);
+  });
+}
+function renderSide(){
+  const side = document.getElementById('side');
+  const rows = ROUNDS.map((r, i) => {
+    const res = S.results[i]; let cls = '', st = 'впереди';
+    if (res){ cls = 'done'; st = res.na ? 'затрудняюсь' : `<span style="color:${uColor(res.score)}">${res.score} из 10</span>`; }
+    else if (S.screen === 'app' && i === S.round){ cls = 'now'; st = 'сейчас'; }
+    return `<li class="${cls}"><span class="n">${i + 1}</span><span class="t">${esc(r.title)}</span><span class="s">${st}</span></li>`;
+  }).join('');
+  const tasks = S.screen === 'app' && !S.results[S.round] ? `<div class="stasks"><b>Задания</b>${R().tasks.map(t => `<div class="${isDone(t[0]) ? 'dn' : ''}">${esc(t[1])}</div>`).join('')}</div>` : '';
+  side.innerHTML = `<div class="eyebrow">ЯСЕНЬ · СЕРВИС БАНКА «ОНЕГИН» · ПРОТОТИП</div>
+    <h1>Ваш вечер. <em>Ваша история.</em></h1>
+    <p>Сначала короткая анкета и знакомство с сервисом. Потом вы смотрите ленту друзей, публикуете свою историю после ужина в ресторане, а дальше функции добавляются по одной. Каждую нужно оценить: насколько она для вас полезна, от 1 до 10.</p>
+    <ol class="rounds"><li class="${S.screen === 'survey' ? 'now' : 'done'}"><span class="n">0</span><span class="t">Анкета</span><span class="s">${S.screen === 'survey' ? (S.qi < 0 ? 'сейчас' : S.qi >= visQs().length ? 'почти готово' : `вопрос ${S.qi + 1} из ${visQs().length}`) : 'пройдена'}</span></li>${rows}</ol>${tasks}
+    <div class="note">${IC.lock}Интерактивная демонстрация, деньги не списываются</div>`;
+}
+let toastT;
+function toast(m){ const t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2100); }
+const later = (ms, f) => setTimeout(() => { f(); render(); }, ms);
+
+/* ===================== действия ===================== */
+const A = {
+  start(){ startRound(0); },
+  preNext(){ if (S.pre < PRE.length - 1){ S.pre++; render(); } else startRound(0); },
+  situationGo(){ S.stack = []; S.build = true; lastKey = ''; render(); },
+  svStart(){ S.qi = 0; render(); },
+  svBack(){ S.qi = Math.max(-1, Math.min(S.qi, visQs().length) - 1); render(); },
+  svGo(){ S.screen = 'pre'; S.pre = 0; submitResults(); render(); },
+  svNext(){
+    const qs = visQs(); if (!answered(qs[S.qi])) return;
+    if (S.qi < qs.length - 1){ S.qi++; render(); }
+    else { S.qi = qs.length; render(); }
+  },
+  svPick(x){
+    const q = visQs()[S.qi], o = q.o[+x];
+    if (q.k === 'one'){
+      S.answers[q.id] = o; render();
+      return;
+    }
+    let a = S.answers[q.id] || [];
+    if (a.includes(o)) a = a.filter(v => v !== o);
+    else if (o === q.none) a = [o];
+    else a = [...a.filter(v => v !== q.none), o];
+    S.answers[q.id] = a; render();
+    if (o === q.other && a.includes(o)) setTimeout(() => { const el = document.getElementById('svOther'); if (el) el.focus(); }, 30);
+  },
+  svGrid(x){
+    const q = visQs()[S.qi], [ri, ci] = x.split('|').map(Number);
+    const a = S.answers[q.id] || (S.answers[q.id] = {}); a[ri] = ci; render();
+  },
+
+  restart(){ try { localStorage.removeItem(PROGRESS_KEY); } catch(e){} location.replace(location.pathname + location.search); },
+  hideHint(){ S.hint = false; render(); },
+  tab(x){ S.tab = x; S.stack = []; render(); },
+  back(x){ S.flow = x; render(); },
+  pop(){ S.stack.pop(); if (!S.stack.length && S.tab === 'bill' && S.bill === 'yoga' && !S.paid) {} render(); },
+  closeSheet(){ S.sheet = null; S.sd = null; render(); },
+  scrim(x, el, e){ if (e.target === el && !['rate','next','final','save'].includes(S.sheet)) A.closeSheet(); },
+  missionGo(){ const t = R().tasks.find(t => !isDone(t[0])); if (t && t[2]){ S.sheet = null; S.push = null; t[2](); render(); } },
+  bell(){ S.push = null; S.stack = [{p:'notifs'}]; render(); },
+  notif(x){ openNotif(x); render(); },
+  pushTap(){ const id = S.push; openNotif(id); render(); },
+  plus(){ S.sheet = 'plus'; render(); },
+  openPage(x){ S.sheet = null; if (x === 'borrow') S.draft = null; if (x === 'eventNew' && S.draft && S.draft.kind !== 'event') S.draft = null; openPage(x); render(); },
+  openLoans(){ S.sheet = null; openLoans('mine'); render(); },
+
+  /* ресторан и сплит */
+  openSplit(){ if (!S.split) S.split = {friends:[], mode:'equal', assign:{}, status:{}, offset:null}; S.flow = 'split'; render(); },
+  friend(x){
+    const sp = S.split, i = sp.friends.indexOf(x);
+    if (i >= 0){ sp.friends.splice(i, 1); if (sp.offset === x) sp.offset = null; Object.values(sp.assign).forEach(a => { const j = a.indexOf(x); if (j >= 0) a.splice(j, 1); }); }
+    else { sp.friends.push(x); Object.values(sp.assign).forEach(a => a.push(x)); }
+    render();
+  },
+  mode(x){ S.split.mode = x; render(); },
+  assign(x){
+    const [i, p] = x.split('|'), ppl = ['me', ...S.split.friends];
+    const set = S.split.assign[i] || (S.split.assign[i] = [...ppl]); const j = set.indexOf(p);
+    if (j >= 0){ if (set.length > 1) set.splice(j, 1); else toast('Кто-то должен заплатить за позицию'); } else set.push(p);
+    render();
+  },
+  toggleOffset(x){ S.split.offset = S.split.offset === x ? null : x; render(); },
+  toPay(){ if (S.flow === 'bill') S.split = null; S.flow = 'pay'; render(); },
+  pay(){
+    S.paying = true; render();
+    later(1200, () => {
+      S.paying = false; S.paid = true; S.flow = 'tips'; done('paid');
+      const sp = S.split;
+      if (sp && sp.friends.length){
+        done('split');
+        if (sp.offset){ const l = oweTo(sp.offset), v = Math.round(shares()[sp.offset]); if (l){ l.returned = Math.min(l.amount, l.returned + v); l.parts.push(['сегодня', v]); if (left(l) <= 0) l.status = 'closed'; } }
+        sp.friends.filter(f => f !== sp.offset).forEach((f, i) => setTimeout(() => { sp.status[f] = 'paid'; if (S.flow === 'tips' && S.tab === 'bill' && !page()) render(); toast(`${first(f)} перевёл(а) ${fmt(shares()[f])}`); }, 1800 + i * 1300));
+      }
+    });
+  },
+  tip(x){ S.tipPct = +x; render(); },
+  tipGo(){ S.tipDone = true; S.sheet = 'save'; render(); toast(`Чаевые ${fmt(tipSum())} отправлены`); },
+  noTip(){ S.tipPct = 0; S.tipDone = true; S.sheet = 'save'; render(); },
+  saveYes(){ S.sheet = null; S.compose = {text:'', stars:0, show:S.bill !== 'yoga', aud:'friends'}; S.flow = 'story'; render(); },
+  saveNo(){ S.sheet = null; finishFlow(); S.tab = 'feed'; render(); },
+  chip(x){ const t = S.compose.text.trim(); S.compose.text = t ? `${t.replace(/[.!]$/, '')}. ${x}` : x; render(); },
+  star(x){ S.compose.stars = +x; render(); },
+  aud(x){ S.compose.aud = x; render(); },
+  toggleShow(){ S.compose.show = !S.compose.show; render(); },
+  publish(){
+    S.publishing = true; render();
+    setTimeout(() => {
+      const c = S.compose, B = BILLS[S.bill], id = 'm' + Date.now();
+      S.posts.unshift({id, who:'me', place:B.place, when:B.when, text:c.text.trim(), amount:billTotal(), show:c.show, time:'только что', stars:c.stars || null, reacts:{},
+        split: S.split && S.split.friends.length ? [...S.split.friends] : null, private: c.aud === 'me'});
+      S.myPost = id; S.publishing = false; finishFlow(); S.tab = 'feed';
+      render(); toast('История опубликована');
+    }, 1300);
+  },
+  react(x){ const [id, e] = x.split('|'); S.mine[id] = S.mine[id] === e ? undefined : e; render(); },
+  signup(x){ S.mine['go_' + x] = !S.mine['go_' + x]; render(); toast(S.mine['go_' + x] ? 'Вы записаны. Напомним накануне' : 'Запись отменена'); },
+
+  /* займы */
+  vovaNo(){ S.loans.vova = 'refused'; done('loanAnswer'); S.stack = []; openLoans('mine'); render(); toast('Владимир получит вежливый отказ'); },
+  vovaYes(){ S.sd = {agree:false}; S.sheet = 'lend'; render(); },
+  agree(){ S.sd.agree = !S.sd.agree; render(); },
+  lendGo(){
+    S.busy = true; render();
+    later(1100, () => {
+      S.busy = false; S.sheet = null; S.loans.vova = 'given';
+      S.loans.mine.unshift({id:'m2', who:'vova', amount:1500, returned:0, due:'01.11.2027', start:'12.10.2026', parts:[], status:'active', note:'Зарплату задерживают'});
+      done('loanAnswer'); S.stack = []; openLoans('mine'); S.open = 'm2';
+      setTimeout(() => toast('1 500 ₽ отправлены Владимиру'), 50);
+    });
+  },
+  loanTab(x){ S.loanTab = x; S.open = null; render(); },
+  toggleLoan(x){ S.open = S.open === x ? null : x; render(); },
+  remind(x){ const l = S.loans.mine.find(l => l.id === x); l.reminded = true; render(); toast(`${first(l.who)} получит: «Просто напоминаем о вашем долге»`); },
+  forgiveAsk(x){ S.sd = {id:x}; S.sheet = 'forgive'; render(); },
+  forgiveGo(){ const l = S.loans.mine.find(l => l.id === S.sd.id); l.status = 'forgiven'; S.sheet = null; S.open = null; render(); toast(`Долг ${genitive(l.who)} прощён`); },
+  repayAsk(x){ const l = S.loans.owe.find(l => l.id === x); S.sd = {id:x, amount:String(left(l))}; S.sheet = 'repay'; render(); },
+  repAmt(x){ S.sd.amount = String(x); render(); },
+  repayGo(){
+    const l = S.loans.owe.find(l => l.id === S.sd.id), v = Math.min(+S.sd.amount, left(l));
+    S.busy = true; render();
+    later(1000, () => {
+      S.busy = false; l.returned += v; l.parts.push(['сегодня', v]); if (left(l) <= 0) l.status = 'closed';
+      S.sheet = null; done('loanRepay');
+      setTimeout(() => toast(left(l) <= 0 ? `Долг ${dative(l.who)} закрыт` : `Вернули ${fmt(v)}, осталось ${fmt(left(l))}`), 50);
+    });
+  },
+  autoDebit(){ S.loans.autoDebit = !S.loans.autoDebit; render(); toast(S.loans.autoDebit ? 'Долги погасятся в день зарплаты' : 'Автосписание выключено'); },
+  dWho(x){ S.draft.who = x; render(); },
+  dAmt(x){ S.draft.amount = String(x); render(); },
+  dDue(x){ S.draft.due = +x; render(); },
+  dCom(x){ S.draft.comment = x; render(); },
+  borrowSend(){
+    const d = S.draft, a = +d.amount, id = 'o' + Date.now();
+    const dues = ['19.10.2026','26.10.2026','12.11.2026'];
+    S.loans.owe.unshift({id, who:d.who, amount:a, returned:0, due:dues[d.due], start:'12.10.2026', parts:[], status:'pending', note:d.comment});
+    done('loanBorrow'); S.draft = null; S.stack = []; openLoans('owe'); render(); toast(d.comment ? `Просьба с сообщением отправлена: ${first(d.who)}` : `Просьба отправлена: ${first(d.who)}`);
+    later(2200, () => { const l = S.loans.owe.find(l => l.id === id); if (l) l.status = 'active'; setTimeout(() => toast(`${first(d.who)} дал(а) в долг ${fmt(a)}`), 30); });
+  },
+
+  /* сбор */
+  donate(){ S.sd = {amount:'300', comment:''}; S.sheet = 'donate'; render(); },
+  donAmt(x){ S.sd.amount = String(x); render(); },
+  donSend(){
+    const a = +S.sd.amount; S.busy = true; render();
+    later(1000, () => { S.busy = false; S.fund.raised += a; S.fund.mine += a; S.sd.stage = 'thanks'; S.sd.sent = a; done('donate'); });
+  },
+  donShare(){
+    const c = (S.sd.comment || '').trim(), id = 'd' + Date.now();
+    S.posts.unshift({id, type:'donation', who:'me', time:'только что', reacts:{}, text:'Поддержал(а) сбор на лечение Шарика' + (c ? `: «${c}»` : '. Присоединяйтесь!')});
+    S.myPost = id; S.sheet = null; S.sd = null; done('donateShare'); S.tab = 'feed'; S.stack = []; lastKey = ''; render(); toast('Пост опубликован');
+  },
+  donSkip(){ S.sheet = null; S.sd = null; done('donateShare'); render(); },
+
+  /* мероприятия */
+  yogaNo(){ done('yoga'); S.stack = []; render(); toast('Спасибо, учтём. Оплачивать ничего не нужно'); },
+  yogaYes(){ resetFlow('yoga'); S.stack = []; S.tab = 'bill'; render(); },
+  eWhen(x){ S.draft.when = +x; render(); },
+  ePaid(x){ S.draft.paid = x === '1'; render(); },
+  ePrice(x){ S.draft.price = +x; render(); },
+  ePay(x){ S.draft.pay = x; render(); },
+  eInv(x){ const a = S.draft.inv, i = a.indexOf(x); i >= 0 ? a.splice(i, 1) : a.push(x); render(); },
+  eTag(x){ const a = S.draft.tags, i = a.indexOf(x); i >= 0 ? a.splice(i, 1) : a.push(x); render(); },
+  eventPublish(){
+    const d = S.draft, whens = ['Сб, 26 октября, 08:00','Вс, 27 октября, 09:00','Ср, 30 октября, 08:00'], id = 'e' + Date.now();
+    const ev = {n:d.name || 'Моё мероприятие', when:whens[d.when], where:d.where, price:d.paid ? d.price : 0, pay:d.pay, going:0, tags:d.tags.length ? d.tags : ['Спорт'], inv:[...d.inv]};
+    S.events.push(ev); S.posts.unshift({id, type:'event', who:'me', place:'myevent', time:'только что', reacts:{}, ev});
+    S.myPost = id; S.draft = null; S.stack = []; S.tab = 'feed'; done('eventNew'); lastKey = ''; render(); toast('Мероприятие опубликовано');
+    later(2500, () => { ev.going = 3 + ev.inv.length; setTimeout(() => toast(`Уже записались: ${ev.going}`), 30); });
+  },
+
+  /* совместные планы */
+  planStart(){ S.sheet = null; S.stack = []; openPage('planType'); render(); },
+  planType(x){ (S.planPicks = S.planPicks || []).push(PLAN_NAMES[x]); S.draft = {kind:'plan', type:x, title:'', dest:x === 'trip' ? 'Казань' : '', ev:null, place:null, when:null, friends:[]}; openPage('planNew'); render(); },
+  pDest(x){ S.draft.dest = x; render(); },
+  pEv(x){ S.draft.ev = x; render(); },
+  pPlace(x){ S.draft.place = x; render(); },
+  pWhen(x){ S.draft.when = x; render(); },
+  pFriend(x){ const a = S.draft.friends, i = a.indexOf(x); i >= 0 ? a.splice(i, 1) : a.push(x); render(); },
+  planCreate(){
+    const d = S.draft, t = d.type;
+    const auto = t === 'trip' ? d.dest : t === 'culture' ? AFISHA.find(a => a.id === d.ev).n : EAT.find(a => a.id === d.place).n;
+    const P = {type:t, title:d.title.trim() || auto, friends:[...d.friends], dest:d.dest, ev:d.ev, place:d.place, when:d.when, acc:{}, view:'tickets', done:false, posted:false, bought:null, stay:null};
+    if (t === 'trip'){
+      P.options = tutuFor(d.dest).slice(0, 2).map(o => ({...o, by:d.friends[o.by === 'masha' ? 0 : 1] || d.friends[0], votes:[d.friends[o.by === 'masha' ? 0 : 1] || d.friends[0]]}));
+    }
+    S.plans.push(P); S.plan = P; S.draft = null; S.stack = [{p:'plan'}]; render();
+    toast('Приглашения отправлены');
+    if (t !== 'trip') P.friends.forEach((f, i) => later(1300 + i * 1100, () => { P.acc[f] = true; setTimeout(() => toast(`${first(f)} принимает приглашение`), 30); }));
+  },
+  pView(x){ S.plan.view = x; if (x === 'budget') S.plan.sawBudget = true; if (x === 'stay') S.plan.sawStay = true; render(); },
+  openPlan(x){ S.sheet = null; S.plan = S.plans[+x]; S.stack = [{p:'plans'}, {p:'plan'}]; render(); },
+  vote(x){
+    const P = S.plan; P.options.forEach(o => { const i = o.votes.indexOf('me'); if (i >= 0) o.votes.splice(i, 1); });
+    const o = P.options.find(o => o.id === x); o.votes.push('me'); render();
+    P.friends.forEach((f, i) => later(1100 + i * 900, () => {
+      P.options.forEach(q => { const j = q.votes.indexOf(f); if (j >= 0) q.votes.splice(j, 1); });
+      if (!o.votes.includes(f)) o.votes.push(f);
+      setTimeout(() => toast(`${first(f)}: «Я тоже за этот вариант»`), 30);
+    }));
+  },
+  tutuMore(){ S.sheet = 'tutu'; render(); },
+  tutuPick(x){ const o = tutuFor(S.plan.dest).find(o => o.id === x); S.plan.options.push({...o, by:null, votes:['me']}); S.plan.tutuAdded = (S.plan.tutuAdded || 0) + 1; S.sheet = null; render(); },
+  stay(x){ S.plan.stay = x; if (!S.plan.cost) S.plan.cost = 0; S.plan.cost += staysFor(S.plan.dest).find(s => s.id === x).price; render(); toast('Жильё забронировано, бюджет обновлён'); },
+  buy(){
+    const P = S.plan, n = P.friends.length + 1; S.busy = true; render();
+    later(1300, () => {
+      S.busy = false; P.done = true;
+      if (P.type === 'trip'){ const o = P.options.find(o => ['me', ...P.friends].every(p => o.votes.includes(p))); P.bought = o.id; P.cost = (P.cost || 0) + o.price * n; const air = o.kind === 'Самолёт'; P.seats = Array.from({length:n}, (_, i) => air ? '14' + 'ABCDEF'[i] : 23 + i); P.seatText = air ? `ряд 14, места ${P.seats.join(', ')}` : o.kind === 'Автобус' ? `места ${P.seats.join(', ')}` : `вагон 7, места ${23}–${22 + n}`; P.doneText = 'билеты куплены'; }
+      else if (P.type === 'culture'){ const e = AFISHA.find(a => a.id === P.ev); P.cost = e.price * n; P.seats = Array.from({length:n}, (_, i) => 12 + i); P.doneText = `Билеты куплены всем: ряд 7, места 12–${11 + n}, рядом`; }
+      else { P.cost = 0; P.doneText = `Стол на ${n} забронирован · ${P.when}`; }
+      done('planDone');
+      setTimeout(() => { if (!P.posted){ S.sheet = 'planPost'; render(); } }, 900);
+    });
+  },
+  planPostAsk(){ S.sheet = 'planPost'; render(); },
+  planPostYes(){
+    const P = S.plan, t = planPostText(P), id = 'pl' + Date.now();
+    S.posts.unshift({id, type:'plan', planIdx:S.plans.indexOf(P), who:'me', place:P.type, sub:t.sub, text:t.text, badge:t.badge, with:[...P.friends], time:'только что', reacts:{}});
+    P.posted = true; P.postChoice = 'опубликовал'; S.myPost = id; S.sheet = null; S.stack = []; S.tab = 'feed'; done('planPost'); lastKey = ''; render(); toast('Пост опубликован');
+  },
+  planPostNo(){ S.plan.posted = true; S.plan.postChoice = 'не стал публиковать'; S.sheet = null; done('planPost'); render(); },
+
+  /* оценка */
+  rate(){ S.rate = {v:null, c:''}; S.sheet = 'rate'; render(); },
+  ratePick(x){ S.rate.v = x === 'na' ? 'na' : +x; render(); },
+  submitRate(){
+    const v = S.rate.v; if (v === null) return;
+    S.results.push({title:R().title, score: v === 'na' ? null : v, na: v === 'na', comment:S.rate.c.trim()});
+    if (S.round + 1 < ROUNDS.length){ S.sheet = 'next'; submitResults(); render(); }
+    else { S.sheet = null; S.screen = 'thanks'; submitResults(); render(); }
+  },
+  nextRound(){ startRound(S.round + 1); },
+  async copy(){
+    const txt = 'АНКЕТА\n' + SURVEY.map((q, i) => `${i + 1}. ${q.t} ${ansText(q)}`).join('\n') + '\n\nОЦЕНКИ ПРОТОТИПА\n' + S.results.map(r => `${r.title}: ${resText(r)}${r.comment ? ' — ' + r.comment : ''}`).join('\n');
+    try { await navigator.clipboard.writeText(txt); toast('Ответы скопированы'); } catch(e){ toast('Не получилось скопировать'); }
+  }
+};
+function finishFlow(){
+  done('story');
+  if (S.bill === 'yoga'){ done('yoga'); resetFlow('hv'); S.paid = true; }
+  else S.flow = 'bill';
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const f = A[el.dataset.a]; if (f) f(el.dataset.x, el, e);
+});
+document.addEventListener('input', e => {
+  const id = e.target.id, v = e.target.value;
+  if (['dAmount','donAmount','repayAmount'].includes(id)) setTimeout(applyHints, 0);
+  if (id === 'svOther'){ const q = visQs()[S.qi]; S.answers[q.id + '_other'] = v; const nb = document.getElementById('svNext'); if (nb) nb.disabled = !answered(q); }
+  if (id === 'ctext' && S.compose) S.compose.text = v;
+  if (id === 'rtext' && S.rate) S.rate.c = v;
+  if (id === 'dComment' && S.draft) S.draft.comment = v;
+  if (id === 'eName' && S.draft) S.draft.name = v;
+  if (id === 'eWhere' && S.draft) S.draft.where = v;
+  if (id === 'pTitle' && S.draft) S.draft.title = v;
+  if (id === 'pDest' && S.draft){ S.draft.dest = v; const btn = document.querySelector('[data-a="planCreate"]'); if (btn) btn.disabled = !(v.trim() && S.draft.friends.length); }
+  if (id === 'donComment' && S.sd) S.sd.comment = v;
+  if (id === 'dAmount' && S.draft){
+    const c = v.replace(/\D/g, '').slice(0, 6); S.draft.amount = c; if (c !== v) e.target.value = c;
+    const a = +c || 0, over = a > 5000;
+    document.getElementById('dErr').textContent = over ? 'Не больше 5 000 ₽ за раз' : '';
+    const btn = document.getElementById('dSend'); btn.disabled = !(S.draft.who && a > 0 && !over); btn.textContent = 'Попросить ' + (a > 0 && !over ? fmt(a) : '');
+  }
+  if (id === 'repayAmount' && S.sd){
+    const c = v.replace(/\D/g, '').slice(0, 6); S.sd.amount = c; if (c !== v) e.target.value = c;
+    const l = S.loans.owe.find(l => l.id === S.sd.id), max = left(l), a = +c || 0, bad = a <= 0 || a > max;
+    document.getElementById('repErr').textContent = a > max ? `Больше долга: максимум ${fmt(max)}` : '';
+    const btn = document.getElementById('repGo'); btn.disabled = bad; btn.textContent = 'Вернуть ' + (bad ? '' : fmt(a));
+  }
+  if (id === 'donAmount' && S.sd){
+    const c = v.replace(/\D/g, '').slice(0, 6); S.sd.amount = c; if (c !== v) e.target.value = c;
+    const a = +c || 0, btn = document.getElementById('donGo'); btn.disabled = !(a > 0); btn.textContent = 'Отправить ' + (a > 0 ? fmt(a) : '');
+    document.querySelectorAll('[data-a="donAmt"]').forEach(x => x.classList.toggle('on', +x.dataset.x === a));
+  }
+});
+if (restoreProgress()){ render(); setTimeout(() => toast('Продолжаем с того места, где вы остановились'), 1200); }
+else render();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Покупки · Ваш вечер. Ваша история.</title>
+<meta name="theme-color" content="#f4f4f2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDEDEA; --app:#F4F4F2; --card:#FFFFFF; --ink:#0B0B0B; --muted:#77776F; --soft:#F1F1EE; --line:#E4E4DF;
+  --red:#EF3124; --redsoft:#FDEDEB; --green:#18934F; --sk:#E2E2DD; --frame:#0B0B0B;
+  color-scheme:light; box-sizing:border-box; height:100%;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E0E0D; --app:#151514; --card:#1E1E1C; --ink:#F2F2EE; --muted:#9A9A92; --soft:#262624; --line:#2F2F2C; --redsoft:#3A1714; --sk:#2A2A27; --frame:#000; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E0E0D; --app:#151514; --card:#1E1E1C; --ink:#F2F2EE; --muted:#9A9A92; --soft:#262624; --line:#2F2F2C; --redsoft:#3A1714; --sk:#2A2A27; --frame:#000; color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button:disabled{cursor:default}
+.page{min-height:100%;display:grid;grid-template-columns:minmax(280px,440px) auto;gap:88px;justify-content:center;align-items:center;padding:24px}
+
+/* левая колонка */
+.side .eyebrow{font-size:12px;letter-spacing:.14em;font-weight:600;color:var(--muted);margin-bottom:22px}
+.side h1{font-size:60px;line-height:.98;letter-spacing:-.04em;margin:0 0 22px;font-weight:800}
+.side h1 em{font-style:normal;color:var(--red)}
+.side p{color:var(--muted);margin:0 0 34px;max-width:36ch;font-size:16px}
+.rounds{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rounds li{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.rounds .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--soft);color:var(--muted)}
+.rounds li.now .n{background:var(--red);color:#fff}
+.rounds li.done .n{background:var(--ink);color:var(--app)}
+.rounds .t{font-weight:600}
+.rounds .s{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rounds li.done .s{color:var(--ink);font-weight:700}
+.side .note{margin-top:22px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+
+/* устройство */
+.device{position:relative;width:400px;height:min(860px,calc(100vh - 48px));border-radius:46px;background:var(--app);overflow:hidden;box-shadow:0 0 0 10px var(--frame),0 50px 100px -40px rgba(0,0,0,.45)}
+@media (max-width:899px){.page{display:block;padding:0;height:100%}.side{display:none}.device{width:100%;height:100%;border-radius:0;box-shadow:none}}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--app)}
+.top{display:flex;align-items:center;gap:10px;padding:22px 20px 12px;flex:none}
+@media (max-width:899px){.top{padding-top:12px}}
+.logo{display:inline-flex;flex-direction:column;align-items:center;width:22px;flex:none}
+.logo b{color:var(--red);font-weight:900;font-size:28px;line-height:.8;font-family:Arial,sans-serif}
+.logo i{display:block;width:22px;height:4px;background:var(--red);margin-top:3px}
+.top .ttl{font-weight:800;font-size:20px;letter-spacing:-.02em;flex:1}
+.demo{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.ibtn{width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pad{padding:0 20px 24px}
+.foot{flex:none;padding:12px 20px 14px;display:grid;gap:8px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:10px 4px 14px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);position:relative}
+.tab.on{color:var(--red);font-weight:600}
+.tab .dot{position:absolute;top:-1px;left:calc(50% + 7px);width:6px;height:6px;border-radius:50%;background:var(--red)}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:14px 18px;border-radius:18px;font-weight:700;font-size:16px;text-align:center}
+.btn.primary{background:var(--red);color:#fff}
+.btn.secondary{background:var(--card);border:1px solid var(--line)}
+.btn.dark{background:var(--ink);color:var(--app)}
+.btn.ghost{min-height:44px;color:var(--muted);font-weight:600;font-size:15px}
+.btn:disabled{opacity:.35}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* герой и чек */
+.hero{position:relative;height:200px;overflow:hidden;background:#2a0f0b}
+.hero svg.art{position:absolute;inset:0;width:100%;height:100%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.62))}
+.hero .cap{position:absolute;left:20px;right:20px;bottom:16px;color:#fff}
+.hero .cap b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.hero .cap span{font-size:13px;opacity:.9}
+.here{position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);padding:6px 10px;border-radius:999px}
+.receipt{margin:0 12px;background:var(--card);padding:22px 24px 30px;position:relative;
+  -webkit-mask:radial-gradient(9px at 50% 100%,#0000 98%,#000) 50% 100%/18px 100% repeat-x;
+          mask:radial-gradient(9px at 50% 100%,#0000 98%,#000) 50% 100%/18px 100% repeat-x}
+.rhead{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.rlabel{font-weight:600;margin:20px 0 4px;color:var(--muted)}
+.big{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;margin-bottom:18px}
+.big i{font-style:normal;color:#A4A49C;font-weight:700}
+.items{list-style:none;margin:0;padding:0}
+.items li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:15px}
+.items li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.items .q{color:var(--muted);font-size:13px}
+.rfoot{display:flex;justify-content:space-between;border-top:1px dashed var(--line);margin-top:10px;padding-top:14px;font-size:13px;color:var(--muted)}
+.hint{display:flex;align-items:center;gap:12px;margin:0 0 4px;padding:13px 14px;border-radius:14px;background:var(--redsoft);font-size:13px}
+.hint .num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.hint span{flex:1}
+
+/* общие блоки */
+.h2{font-size:34px;font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:6px 0 6px}
+.subt{color:var(--muted);font-size:14px;margin:0 0 20px}
+.card{background:var(--card);border-radius:24px;padding:20px}
+.center{text-align:center}
+.kpay{color:var(--muted);font-size:14px;margin-top:6px}
+.kpay+.amount{font-size:44px;font-weight:800;letter-spacing:-.035em;margin:2px 0 20px;font-variant-numeric:tabular-nums}
+.payc{display:flex;align-items:center;gap:14px;background:var(--soft);border-radius:16px;padding:14px;text-align:left}
+.payc .pc{width:56px;height:36px;border-radius:7px;background:var(--red);color:#fff;font-weight:900;font-family:Arial,sans-serif;display:flex;align-items:center;padding-left:9px;font-size:13px;flex:none}
+.payc div{flex:1;line-height:1.25}
+.payc b{display:block;font-weight:700}
+.payc small{color:var(--muted);font-size:13px}
+.ok{width:24px;height:24px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:15px;color:var(--muted)}
+.kv b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.kv.tot{border-top:1px solid var(--line);margin-top:8px;padding-top:16px;color:var(--ink);font-weight:700;font-size:18px}
+.kv.tot b{font-weight:800}
+.lock{display:flex;gap:6px;justify-content:center;align-items:center;font-size:12px;color:var(--muted)}
+
+.success{text-align:center;padding:16px 0 22px}
+.circ{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.circ path{stroke-dasharray:30;stroke-dashoffset:0}
+.anim .circ{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both .1s}
+.anim .circ path{animation:draw .45s ease both .45s}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.success .sum{font-size:42px;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.success small{color:var(--muted)}
+.tipper{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.tipper .av{width:44px;height:44px;font-size:16px}
+.tipper b{display:block}
+.tipper span{font-size:13px;color:var(--muted)}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tips button{border-radius:16px;background:var(--soft);padding:12px 6px;text-align:center;border:2px solid transparent;transition:border-color .15s,background .15s}
+.tips button b{display:block;font-size:18px;font-weight:800}
+.tips button span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tips button.on{border-color:var(--red);background:var(--redsoft)}
+.req{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.req:first-child{border-top:0}
+.req div{flex:1;line-height:1.25}
+.req small{display:block}
+.req small{color:var(--muted);font-size:12px}
+.st{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.st.paid{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#1B1B1B;line-height:1}
+.lbl{font-size:13px;color:var(--muted);margin:22px 0 10px;font-weight:500}
+.friends{display:grid;gap:8px}
+.fr{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 14px 10px 10px;border:2px solid transparent;width:100%}
+.fr div{flex:1}
+.fr small{display:block;color:var(--muted);font-size:12px}
+.fr .box{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.fr.on{border-color:var(--ink)}
+.fr.on .box{background:var(--ink);border-color:var(--ink)}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px;border-radius:11px;font-size:14px;font-weight:600;text-align:center;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.irow{padding:12px 0;border-top:1px solid var(--line)}
+.irow .t{display:flex;justify-content:space-between;font-size:14px;gap:10px}
+.irow .t b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.who{display:flex;gap:6px;margin-top:8px}
+.who button .av{width:30px;height:30px;font-size:11px;opacity:.25;transition:opacity .12s,transform .12s}
+.who button.on .av{opacity:1}
+.who button:active .av{transform:scale(.9)}
+.share{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:15px}
+.share b{font-variant-numeric:tabular-nums}
+
+/* история и лента */
+.slogan{font-size:44px;font-weight:800;letter-spacing:-.045em;line-height:.98;margin:8px 0 18px}
+.slogan span{display:block}
+.slogan span:last-child{color:var(--red)}
+.anim .slogan span{animation:word .7s cubic-bezier(.2,.8,.2,1) both}
+.anim .slogan span:last-child{animation-delay:.35s}
+@keyframes word{from{opacity:0;transform:translateY(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.post{background:var(--card);border-radius:24px;overflow:hidden;margin-bottom:14px}
+.cover{position:relative;height:170px;overflow:hidden}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover .emo{position:absolute;inset:0;display:grid;place-items:center;font-size:62px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.cover .cap{position:absolute;left:16px;right:16px;bottom:12px;color:#fff}
+.cover .cap b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.cover .cap span{font-size:12px;opacity:.9}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6))}
+.pbody{padding:14px 16px 16px}
+.pwho{display:flex;align-items:center;gap:10px;font-size:14px}
+.pwho div{flex:1;line-height:1.25}
+.pwho small{display:block;color:var(--muted);font-size:12px}
+.pwho .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pwho .amt.hid{font-weight:500;color:var(--muted);font-size:12px}
+.ptext{margin:10px 0 0}
+.stars{color:var(--red);font-size:13px;letter-spacing:1px}
+.withline{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}
+.stack{display:flex}
+.stack .av{width:22px;height:22px;font-size:9px;border:2px solid var(--card);margin-left:-6px}
+.stack .av:first-child{margin-left:0}
+.rx{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.rx button{padding:5px 10px;border-radius:999px;background:var(--soft);font-size:13px;font-variant-numeric:tabular-nums;display:inline-flex;gap:5px;align-items:center;border:1px solid transparent}
+.rx button.mine{border-color:var(--red);background:var(--redsoft)}
+.post.new{box-shadow:0 0 0 2px var(--red)}
+.anim .post.new{animation:land .8s cubic-bezier(.2,1.2,.3,1) both .15s}
+@keyframes land{from{opacity:0;transform:translateY(-30px) scale(.94)}to{opacity:1;transform:none}}
+.field{display:block;width:100%;min-height:76px;border:0;border-radius:16px;background:var(--soft);padding:12px 14px;font:inherit;color:inherit;resize:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--card)}
+.starpick{display:flex;gap:4px}
+.starpick button{font-size:30px;line-height:1;color:var(--line)}
+.starpick button.on{color:var(--red)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;width:100%}
+.row small{display:block;color:var(--muted);font-size:12px}
+.switch{width:46px;height:28px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.switch::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--green)}
+.switch.on::before{transform:translateX(18px)}
+.feedh{display:flex;align-items:baseline;justify-content:space-between;margin:4px 0 14px}
+.feedh h2{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:0}
+.feedh span{color:var(--muted);font-size:13px}
+.buy{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.buy .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.buy div{flex:1;line-height:1.25}
+.buy small{color:var(--muted);font-size:12px}
+.buy b{font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);font-size:14px;padding:16px 0}
+
+/* док оценки и шторки */
+.dock{position:absolute;left:12px;right:12px;bottom:92px;z-index:4;background:var(--ink);color:var(--app);border-radius:20px;padding:14px 14px 14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 40px -14px rgba(0,0,0,.5);animation:dock .6s cubic-bezier(.2,1.2,.3,1) both 1.4s}
+.dock div{flex:1;line-height:1.25}
+.dock small{display:block;opacity:.7;font-size:12px}
+.dock button{background:var(--red);color:#fff;font-weight:700;padding:11px 16px;border-radius:14px}
+@keyframes dock{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.scrim{position:absolute;inset:0;z-index:6;background:rgba(10,10,10,.42);display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:94%;overflow-y:auto;background:var(--app);border-radius:28px 28px 0 0;padding:24px 20px 22px}
+.sanim{animation:fade .25s both}
+.sanim .sheet{animation:up .45s cubic-bezier(.2,1,.3,1) both}
+@keyframes fade{from{background:rgba(10,10,10,0)}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet h2{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:0 0 8px}
+.sheet p{color:var(--muted);margin:0 0 18px;font-size:14px}
+.sheet .btn+.btn{margin-top:8px}
+.grip{width:40px;height:5px;border-radius:9px;background:var(--line);margin:-10px auto 16px}
+
+/* слайдер оценки */
+.score{display:flex;align-items:flex-end;gap:14px;margin:6px 0 4px}
+.score b{font-size:88px;font-weight:900;letter-spacing:-.06em;line-height:.85;font-variant-numeric:tabular-nums;min-width:1.2ch;color:var(--sc,var(--ink));transition:color .2s}
+.score b.bump{animation:bump .25s ease}
+@keyframes bump{50%{transform:scale(1.12)}}
+.score div{padding-bottom:6px;line-height:1.2}
+.score span{display:block;font-weight:700;font-size:17px}
+.score em{font-style:normal;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;display:inline-block;margin-top:6px;background:var(--soft);color:var(--muted)}
+.score em.up{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.score em.down{background:var(--redsoft);color:var(--red)}
+.score em:empty{display:none}
+.slider{position:relative;margin:24px 0 6px;height:40px}
+.slider input{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0;position:relative;z-index:2;cursor:pointer}
+.slider .track{position:absolute;left:0;right:0;top:15px;height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.slider .track i{position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(90deg,#F7A08F,var(--red));border-radius:999px}
+.slider input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.slider input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.slider input::-moz-range-track{background:transparent}
+.slider .prev{position:absolute;top:2px;width:2px;height:36px;background:var(--ink);transform:translateX(-1px);z-index:1}
+.slider .prev span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;white-space:nowrap;color:var(--muted)}
+.ticks{position:relative;height:16px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.res{list-style:none;margin:0 0 6px;padding:0}
+.res li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.res li b{font-size:30px;font-weight:900;grid-row:span 2;align-self:center;font-variant-numeric:tabular-nums}
+.res small{color:var(--muted);font-size:13px}
+.newf{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:18px;padding:16px;margin-bottom:16px}
+.newf .ic{width:42px;height:42px;border-radius:12px;background:var(--redsoft);color:var(--red);display:grid;place-items:center;flex:none}
+.newf b{display:block;margin-bottom:2px}
+.newf span{font-size:13px;color:var(--muted)}
+
+.intro{padding:6px 20px 0}
+.intro .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--red);background:var(--redsoft);padding:5px 10px;border-radius:999px;margin-bottom:18px}
+.intro h2{font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:0 0 16px}
+.intro p{color:var(--muted);margin:0 0 14px;font-size:16px}
+.intro .scene{border-radius:24px;overflow:hidden;height:190px;position:relative;margin:22px 0 0}
+.overlay{position:absolute;inset:0;z-index:8;background:var(--app);display:grid;place-items:center;text-align:center;padding:30px;animation:fade2 .3s both}
+@keyframes fade2{from{opacity:0}}
+.overlay b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:16px}
+.overlay .bar{width:200px;height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin:0 auto}
+.overlay .bar i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left;animation:grow 1.2s cubic-bezier(.4,0,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.toast{position:absolute;left:50%;top:76px;transform:translate(-50%,-10px);background:var(--ink);color:var(--app);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* анимации появления: обычный переход и сборка приложения */
+.anim .b{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.anim .hero.b{animation-name:wipe;animation-duration:.8s}
+@keyframes wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.anim .receipt.b{animation-name:print;animation-duration:.9s}
+@keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-14px)}to{clip-path:inset(0 0 -20px 0);transform:none}}
+.build .b{position:relative;animation-duration:.6s;animation-delay:calc(var(--i,0) * 110ms + 80ms)}
+.build .b::after{content:"";position:absolute;inset:0;border-radius:12px;background:var(--sk);pointer-events:none;animation:unskel .5s ease both;animation-delay:calc(var(--i,0) * 110ms + 600ms)}
+.build .hero.b::after{border-radius:0}
+@keyframes unskel{from{opacity:1}to{opacity:0;visibility:hidden}}
+.build .hero.b{animation-name:rise}
+.build .hero.b svg.art{animation:zoom 2.4s cubic-bezier(.2,.8,.2,1) both;animation-delay:.9s}
+@keyframes zoom{from{transform:scale(1.15)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="side" id="side"></aside>
+  <div class="device"><div class="app" id="app"></div></div>
+</div>
+<script>
+/* ===================== данные ===================== */
+const fmt = n => Math.round(n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0') + '\u00a0₽';
+const num = n => Math.round(n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const PEOPLE = {
+  me:{n:'Вы', c:'#EF3124', t:'#fff'},
+  masha:{n:'Маша Ветрова', c:'#F3B8A8'}, dima:{n:'Дима Ким', c:'#A9C7F0'},
+  liza:{n:'Лиза Орлова', c:'#C9B6E8'}, artur:{n:'Артур Сафин', c:'#9FD4B7'},
+  katya:{n:'Катя Белова', c:'#F2D27C'}, nino:{n:'Нино', c:'#E9D5C1'}
+};
+const FRIENDS = ['masha','dima','liza','artur'];
+const first = id => id === 'me' ? 'Вы' : PEOPLE[id].n.split(' ')[0];
+const ini = id => id === 'me' ? 'Я' : PEOPLE[id].n.split(' ').map(w => w[0]).join('');
+const av = id => `<span class="av" style="background:${PEOPLE[id].c};color:${PEOPLE[id].t || '#1B1B1B'}">${ini(id)}</span>`;
+
+const PLACES = {
+  hv:{n:'Хачапури и вино', k:'Грузинская кухня', g:['#2a0f0b','#7a2a18']},
+  zerno:{n:'Кофейня «Зерно»', k:'Кофейня', g:['#24160f','#7a4b2a'], e:'☕'},
+  iono:{n:'Ионотека', k:'Концертный клуб', g:['#0f1430','#4a2f8a'], e:'🎸'},
+  vyborg:{n:'Выборгский замок', k:'Поездка', g:['#14231d','#467a60'], e:'🏰'}
+};
+const BILL = {place:'hv', no:'00812', table:'Стол 7 · Ужин на двоих', time:'Сегодня · 19:41', items:[
+  {n:'Хачапури по-аджарски', q:1, p:690},
+  {n:'Хинкали с говядиной', q:6, p:95},
+  {n:'Пхали ассорти', q:1, p:520},
+  {n:'Лобио в горшочке', q:1, p:450},
+  {n:'Саперави, бокал', q:2, p:480},
+  {n:'Тархун', q:2, p:290}
+]};
+const TOTAL = BILL.items.reduce((s, i) => s + i.q * i.p, 0);
+
+/* Раунды теста. Каждый следующий добавляет функции к предыдущим.
+   Новые функции из презентации добавляются сюда. */
+const ROUNDS = [
+  {id:'core', title:'Оплата и лента вечеров', features:[]},
+  {id:'split', title:'Разделить счёт', features:['split'],
+   pitch:'Тот же ужин, но теперь счёт можно разделить с тем, кто был с вами: поровну или по позициям. Друг получит запрос и переведёт свою часть.'}
+];
+
+const seedPosts = () => [
+  {id:'p1', who:'masha', place:'zerno', text:'Нашла идеальный флэт уайт. Теперь пишу диплом только здесь', amount:420, show:true, time:'12 мин назад', stars:5, reacts:{'❤️':4,'☕':2}},
+  {id:'p2', who:'dima', place:'iono', text:'Кто не пришёл, много потерял', amount:7200, show:true, time:'2 часа назад', reacts:{'🔥':7}, split:['liza','artur','katya']},
+  {id:'p3', who:'katya', place:'hv', text:'Аджарули огромный, берите один на двоих', amount:1240, show:true, time:'вчера', stars:4, reacts:{'🤤':3,'❤️':2}},
+  {id:'p4', who:'liza', place:'vyborg', text:'Электричка, крепость, пирожки. Повторяем в ноябре', amount:5300, show:false, time:'вчера', stars:5, reacts:{'❤️':5}, split:['masha']}
+];
+const RX = ['❤️','🔥','🤤','😂'];
+
+/* ===================== иллюстрации ===================== */
+function khachapuriArt(){
+  return `<svg class="art" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="kbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0f0b"/><stop offset="1" stop-color="#7a2a18"/></linearGradient>
+    <radialGradient id="kglow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffb35c" stop-opacity=".45"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient>
+    <filter id="kblur"><feGaussianBlur stdDeviation="5"/></filter>
+    <linearGradient id="kdough" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7a456"/><stop offset="1" stop-color="#b8692b"/></linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#kbg)"/>
+  <g filter="url(#kblur)" fill="#ffd28a">
+    <circle cx="40" cy="40" r="14" opacity=".35"/><circle cx="110" cy="22" r="9" opacity=".28"/><circle cx="300" cy="30" r="16" opacity=".3"/>
+    <circle cx="360" cy="70" r="10" opacity=".35"/><circle cx="200" cy="18" r="7" opacity=".25"/><circle cx="250" cy="60" r="6" opacity=".25"/>
+  </g>
+  <rect width="400" height="220" fill="url(#kglow)"/>
+  <rect y="150" width="400" height="70" fill="#3a1a0e"/>
+  <rect y="150" width="400" height="3" fill="#5a2c17"/>
+  <ellipse cx="205" cy="172" rx="120" ry="26" fill="#f2ebe1"/>
+  <ellipse cx="205" cy="170" rx="104" ry="20" fill="#e3d9cb"/>
+  <path d="M112 166 Q205 108 298 166 Q205 196 112 166 Z" fill="url(#kdough)"/>
+  <path d="M138 162 Q205 128 272 162 Q205 180 138 162 Z" fill="#fbe2a0"/>
+  <ellipse cx="205" cy="156" rx="14" ry="10" fill="#f4b51c"/>
+  <ellipse cx="201" cy="153" rx="4" ry="3" fill="#fff6c9" opacity=".8"/>
+  <rect x="222" y="150" width="14" height="9" rx="2" fill="#fff3c4" transform="rotate(-12 229 154)"/>
+  <g>
+    <path d="M52 86 Q50 126 72 130 Q94 126 92 86 Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+    <path d="M54 106 Q56 126 72 128 Q88 126 90 106 Z" fill="#6d0f1e"/>
+    <rect x="70.5" y="130" width="3" height="30" fill="rgba(255,255,255,.5)"/>
+    <ellipse cx="72" cy="160" rx="14" ry="3.5" fill="rgba(255,255,255,.45)"/>
+  </g>
+  <g>
+    <path d="M318 80 Q316 120 338 124 Q360 120 358 80 Z" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+    <path d="M320 98 Q322 120 338 122 Q354 120 356 98 Z" fill="#6d0f1e"/>
+    <rect x="336.5" y="124" width="3" height="32" fill="rgba(255,255,255,.5)"/>
+    <ellipse cx="338" cy="156" rx="14" ry="3.5" fill="rgba(255,255,255,.45)"/>
+  </g>
+  <rect x="268" y="112" width="10" height="34" rx="2" fill="#f1e7d3"/>
+  <ellipse cx="273" cy="104" rx="4" ry="8" fill="#ffcf5a"/>
+  <circle cx="273" cy="104" r="22" fill="#ffcf5a" opacity=".18" filter="url(#kblur)"/>
+  </svg>`;
+}
+function bokehArt(pl, seed){
+  let s = seed, rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  let c = '';
+  for (let i = 0; i < 9; i++) c += `<circle cx="${Math.round(rnd()*400)}" cy="${Math.round(rnd()*170)}" r="${Math.round(6 + rnd()*16)}" opacity="${(.15 + rnd()*.3).toFixed(2)}"/>`;
+  const id = 'g' + seed;
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${pl.g[0]}"/><stop offset="1" stop-color="${pl.g[1]}"/></linearGradient>
+    <filter id="f${id}"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <rect width="400" height="220" fill="url(#${id})"/><g fill="#ffe2b0" filter="url(#f${id})">${c}</g></svg>`;
+}
+function cover(placeId, sub, seed){
+  const pl = PLACES[placeId];
+  const art = placeId === 'hv' ? khachapuriArt() : bokehArt(pl, seed || 7) + `<div class="emo">${pl.e}</div>`;
+  return `<div class="cover">${art}<div class="shade"></div><div class="cap"><b>${esc(pl.n)}</b><span>${esc(sub)}</span></div></div>`;
+}
+
+const IC = {
+  bill:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  feed:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+  bag:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  me:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></svg>',
+  split:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>',
+  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  restart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
+  pin:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  lock:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  tick:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  check:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  spark:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>'
+};
+
+/* ===================== состояние ===================== */
+let S;
+function freshRound(){
+  return {flow:'bill', tab:'bill', hint:true, split:null, paying:false, paid:false, tipPct:10, tipDone:false,
+          compose:null, posts:seedPosts(), mine:{}, myPost:null, flowDone:false, publishing:false};
+}
+function reset(){
+  S = Object.assign({round:0, screen:'intro', sheet:null, build:false, results:[], rate:null}, freshRound());
+}
+reset();
+const has = f => ROUNDS.slice(0, S.round + 1).some(r => r.features.includes(f));
+const lastScore = () => S.results.length ? S.results[S.results.length - 1].score : null;
+
+function startRound(i){
+  S.round = i; Object.assign(S, freshRound());
+  S.screen = 'app'; S.sheet = null; S.build = true;
+  render();
+}
+
+/* сколько платите вы */
+function shares(){
+  const sp = S.split; if (!sp || !sp.friends.length) return {me:TOTAL};
+  const ppl = ['me', ...sp.friends], res = {};
+  ppl.forEach(p => res[p] = 0);
+  if (sp.mode === 'equal') ppl.forEach(p => res[p] = TOTAL / ppl.length);
+  else BILL.items.forEach((it, i) => {
+    let set = (sp.assign[i] || ppl).filter(p => ppl.includes(p)); if (!set.length) set = ['me'];
+    set.forEach(p => res[p] += it.q * it.p / set.length);
+  });
+  return res;
+}
+const myPart = () => shares().me;
+const tipSum = () => Math.round(myPart() * S.tipPct / 100 / 10) * 10;
+
+/* ===================== экраны ===================== */
+let I = 0; const b = (extra = '', st = '') => `class="b ${extra}" style="--i:${I++};${st}"`;
+
+function scrBill(){
+  const sp = has('split');
+  const items = BILL.items.map(it => `<li ${b()}><span>${esc(it.n)}${it.q > 1 ? ` <span class="q">× ${it.q}</span>` : ''}</span><b>${fmt(it.q * it.p)}</b></li>`).join('');
+  const body = `
+    <div ${b('hero')}>${khachapuriArt()}<div class="shade"></div>
+      <span class="here">${IC.pin}Вы здесь</span>
+      <div class="cap"><b>${esc(PLACES.hv.n)}</b><span>${esc(BILL.table)}</span></div></div>
+    <div ${b('receipt')}>
+      <div ${b('rhead')}><span>СЧЁТ № ${BILL.no}</span><span>${BILL.time}</span></div>
+      <div ${b('rlabel')}>Ваш счёт</div>
+      <div ${b('big')}><span data-count="${TOTAL}">${num(TOTAL)}</span> <i>₽</i></div>
+      <ul class="items">${items}</ul>
+      ${sp ? `<div ${b('rfoot')}><span>2 гостя</span><span>Можно разделить</span></div>` : ''}
+    </div>
+    `;
+  const hintHTML = S.hint ? `<div ${b('hint')}><span class="num">1</span><span>${sp ? 'Новое: разделите счёт с тем, кто ужинал с вами.' : 'Начните здесь: проверьте счёт и оплатите картой.'}</span><button class="ibtn" style="width:24px;height:24px" data-a="hideHint" aria-label="Скрыть">${IC.x}</button></div>` : '';
+  const foot = hintHTML + (sp
+    ? `<button ${b('btn primary')} data-a="openSplit">${IC.split}Разделить счёт</button><button ${b('btn secondary')} data-a="toPay">Оплатить весь счёт</button>`
+    : `<button ${b('btn primary')} data-a="toPay">Оплатить ${fmt(TOTAL)}</button>`);
+  return {body, foot, tabs:true};
+}
+
+function scrSplit(){
+  const sp = S.split, ppl = ['me', ...sp.friends], sh = shares();
+  let detail = '';
+  if (sp.friends.length){
+    if (sp.mode === 'items'){
+      detail = `<div ${b(`lbl`)}>Отметьте, кто что ел</div><div ${b(`card`, `padding:4px 16px`)}>` +
+        BILL.items.map((it, i) => { const set = sp.assign[i] || ppl; return `<div class="irow"><div class="t"><span>${esc(it.n)}${it.q > 1 ? ` <span class="q" style="color:var(--muted)">× ${it.q}</span>` : ''}</span><b>${fmt(it.q * it.p)}</b></div><div class="who">${ppl.map(p => `<button class="${set.includes(p) ? 'on' : ''}" data-a="assign" data-x="${i}|${p}" aria-label="${first(p)}">${av(p)}</button>`).join('')}</div></div>`; }).join('') + '</div>';
+    }
+    detail += `<div ${b(`lbl`)}>Кто сколько платит</div><div ${b(`card`, `padding:6px 18px`)}>` +
+      ppl.map(p => `<div class="share"><span style="display:flex;gap:10px;align-items:center">${av(p)}${p === 'me' ? 'Вы' : esc(PEOPLE[p].n)}</span><b>${fmt(sh[p])}</b></div>`).join('') + '</div>';
+  }
+  const body = `<div class="pad">
+    <button ${b(`ibtn`)} data-a="back" data-x="bill" aria-label="Назад" style="margin-left:-8px">${IC.back}</button>
+    <div ${b(`h2`)}>С кем вы ужинали?</div>
+    <p ${b(`subt`)}>Счёт на ${fmt(TOTAL)}. Друзья получат запрос и переведут свою часть.</p>
+    <div class="friends">${FRIENDS.map(f => `<button ${b(`fr ${sp.friends.includes(f) ? 'on' : ''}`)} data-a="friend" data-x="${f}">${av(f)}<div>${esc(PEOPLE[f].n)}<small>${f === 'masha' ? 'часто платите вместе' : 'в друзьях'}</small></div><span class="box">${sp.friends.includes(f) ? IC.tick : ''}</span></button>`).join('')}</div>
+    ${sp.friends.length ? `<div ${b(`lbl`)}>Как делим</div><div ${b(`seg`)}><button class="${sp.mode === 'equal' ? 'on' : ''}" data-a="mode" data-x="equal">Поровну</button><button class="${sp.mode === 'items' ? 'on' : ''}" data-a="mode" data-x="items">По позициям</button></div>` : ''}
+    ${detail}</div>`;
+  const foot = `<button class="btn primary" data-a="toPay" ${sp.friends.length ? '' : 'disabled'}>${sp.friends.length ? `Дальше · ваша часть ${fmt(sh.me)}` : 'Выберите, с кем делите'}</button>`;
+  return {body, foot};
+}
+
+function scrPay(){
+  const sp = S.split && S.split.friends.length;
+  const me = myPart();
+  const body = `<div class="pad">
+    <button ${b(`ibtn`)} data-a="back" data-x="${has('split') && S.split ? 'split' : 'bill'}" aria-label="Назад" style="margin-left:-8px">${IC.back}</button>
+    <div ${b(`h2`)}>Всё сходится.</div>
+    <p ${b(`subt`)}>${sp ? `Вы оплачиваете свою часть. ${S.split.friends.map(first).join(' и ')} получ${S.split.friends.length > 1 ? 'ат' : 'ит'} запрос.` : 'Вы оплачиваете весь счёт.'}</p>
+    <div ${b(`card center`)}>
+      <div class="kpay">К оплате</div><div class="amount"><span data-count="${Math.round(me)}">${num(me)}</span>&nbsp;₽</div>
+      <div class="payc"><span class="pc">A</span><div><b>Альфа-Карта</b><small>Демонстрационный счёт</small></div><span class="ok">${IC.tick}</span></div>
+      <div style="text-align:left;margin-top:14px">
+        <div class="kv"><span>Ресторан</span><b>${esc(PLACES.hv.n)}</b></div>
+        <div class="kv"><span>Счёт</span><b>№ ${BILL.no}</b></div>
+        ${sp ? `<div class="kv"><span>Весь счёт</span><b>${fmt(TOTAL)}</b></div><div class="kv"><span>Вернут друзья</span><b>${fmt(TOTAL - me)}</b></div>` : ''}
+        <div class="kv tot"><span>Вы платите</span><b>${fmt(me)}</b></div>
+      </div>
+    </div></div>`;
+  const foot = `<button class="btn primary" data-a="pay" ${S.paying ? 'disabled' : ''}>${S.paying ? '<span class="spin"></span>Оплачиваем…' : `Оплатить ${fmt(me)}`}</button><div class="lock">${IC.lock}Демо-оплата · деньги не списываются</div>`;
+  return {body, foot};
+}
+
+function scrTips(){
+  const me = myPart(), sp = S.split && S.split.friends.length;
+  const opts = [5, 10, 15];
+  const reqs = sp ? `<div ${b(`lbl`)}>Запросы друзьям</div><div ${b(`card`, `padding:6px 16px`)}>` + S.split.friends.map(f => { const st = S.split.status[f]; return `<div class="req">${av(f)}<div>${esc(PEOPLE[f].n)}<small>${fmt(shares()[f])}</small></div><span class="st ${st === 'paid' ? 'paid' : ''}">${st === 'paid' ? 'Перевод получен' : 'Запрос отправлен'}</span></div>`; }).join('') + '</div>' : '';
+  const body = `<div class="pad">
+    <div ${b(`success`)}><div class="circ">${IC.check}</div><small>Оплачено в «${esc(PLACES.hv.n)}»</small><div class="sum">${fmt(me)}</div></div>
+    ${reqs}
+    <div ${b(`card`, `margin-top:${sp ? 16 : 0}px`)}>
+      <div class="tipper">${av('nino')}<div><b>Оставите чаевые?</b><span>Вас обслуживала Нино</span></div></div>
+      <div class="tips">${opts.map(p => `<button class="${S.tipPct === p ? 'on' : ''}" data-a="tip" data-x="${p}"><b>${p}%</b><span>${fmt(Math.round(me * p / 100 / 10) * 10)}</span></button>`).join('')}</div>
+    </div></div>`;
+  const foot = `<button ${b('btn primary')} data-a="tipGo">Оставить ${fmt(tipSum())}</button><button ${b('btn ghost')} data-a="noTip">Продолжить без чаевых</button>`;
+  return {body, foot};
+}
+
+function scrStory(){
+  const c = S.compose, sp = S.split && S.split.friends.length;
+  const chips = ['Вернёмся ещё','Советую','Аджарули — топ','Лучше с компанией'];
+  const body = `<div class="pad">
+    <div ${b(`slogan`)}><span>Ваш вечер.</span><span>Ваша история.</span></div>
+    <div ${b(`post`)}>${cover('hv', 'Сегодня, 19:41', 1)}
+      <div class="pbody">
+        <div class="pwho">${av('me')}<div><b>Вы</b><small>${sp ? 'с ' + S.split.friends.map(first).join(', ') : 'ужин на двоих'}</small></div><span class="amt ${c.show ? '' : 'hid'}">${c.show ? fmt(TOTAL) : 'сумма скрыта'}</span></div>
+      </div></div>
+    <textarea ${b(`field`)} id="ctext" placeholder="Как прошёл вечер?" aria-label="Текст истории">${esc(c.text)}</textarea>
+    <div ${b(`chips`)}>${chips.map(x => `<button class="chip" data-a="chip" data-x="${x}">${x}</button>`).join('')}</div>
+    <div ${b(`lbl`)}>Оцените место</div>
+    <div ${b(`starpick`)}>${[1,2,3,4,5].map(n => `<button class="${n <= c.stars ? 'on' : ''}" data-a="star" data-x="${n}" aria-label="${n} из 5">★</button>`).join('')}</div>
+    <div ${b(`lbl`)}>Кто увидит</div>
+    <div ${b(`seg`)}><button class="${c.aud === 'friends' ? 'on' : ''}" data-a="aud" data-x="friends">Друзья</button><button class="${c.aud === 'me' ? 'on' : ''}" data-a="aud" data-x="me">Только я</button></div>
+    <button ${b(`row`)} data-a="toggleShow"><span style="text-align:left">Показывать сумму<small>Можно скрыть, история останется</small></span><span class="switch ${c.show ? 'on' : ''}"></span></button>
+  </div>`;
+  const foot = `<button class="btn primary" data-a="publish">Опубликовать историю</button>`;
+  return {body, foot};
+}
+
+function postHTML(p, isNew){
+  const pl = PLACES[p.place];
+  const keys = [...new Set([...Object.keys(p.reacts), ...RX])];
+  const rx = keys.map(e => { const n = (p.reacts[e] || 0) + (S.mine[p.id] === e ? 1 : 0); return `<button class="${S.mine[p.id] === e ? 'mine' : ''}" data-a="react" data-x="${p.id}|${e}">${e}${n ? `<span>${n}</span>` : ''}</button>`; }).join('');
+  const split = p.split && has('split') ? `<div class="withline"><span class="stack">${av(p.who)}${p.split.map(av).join('')}</span>Разделили счёт на ${p.split.length + 1}</div>` : '';
+  const sub = p.who === 'me' ? 'Сегодня, 19:41' : pl.k;
+  return `<article class="post ${isNew ? 'new' : 'b'}" ${isNew ? '' : `style="--i:${I++}"`}>${cover(p.place, sub, p.id.charCodeAt(1) * 7)}
+    <div class="pbody">
+      <div class="pwho">${av(p.who)}<div><b>${p.who === 'me' ? 'Вы' : esc(PEOPLE[p.who].n)}</b><small>${esc(p.time)}${p.stars ? ` · <span class="stars">${'★'.repeat(p.stars)}</span>` : ''}${p.private ? ' · только вы' : ''}</small></div>
+      <span class="amt ${p.show && p.amount ? '' : 'hid'}">${p.show && p.amount ? fmt(p.amount) : 'сумма скрыта'}</span></div>
+      ${p.text ? `<p class="ptext">${esc(p.text)}</p>` : ''}
+      ${split}
+      <div class="rx">${rx}</div>
+    </div></article>`;
+}
+
+function scrFeed(){
+  const posts = S.posts.map(p => postHTML(p, p.id === S.myPost)).join('');
+  return {body:`<div class="pad"><div ${b(`feedh`)}><h2>Лента</h2><span>вечера друзей</span></div>${posts}<div style="height:${S.flowDone ? 70 : 0}px"></div></div>`, tabs:true, dock:S.flowDone && !S.sheet};
+}
+function scrBuys(){
+  const rows = [
+    S.paid ? {e:'🫓', c:'#F6E3C9', n:PLACES.hv.n, s:'Сегодня, 19:41' + (S.tipDone && S.tipPct ? ' · с чаевыми' : ''), a:-(myPart() + (S.tipDone ? tipSum() : 0))} : null,
+    {e:'☕', c:'#EADFD6', n:'Кофейня «Зерно»', s:'Вчера, 09:12', a:-390},
+    {e:'🛒', c:'#E1EDD5', n:'Перекрёсток', s:'Вчера, 20:40', a:-1640},
+    {e:'🚕', c:'#DCE1F2', n:'Такси', s:'10 октября', a:-412}
+  ].filter(Boolean);
+  return {body:`<div class="pad"><div ${b(`feedh`)}><h2>Покупки</h2><span>октябрь</span></div><div ${b(`card`, `padding:2px 16px`)}>${rows.map(r => `<div class="buy"><span class="ic" style="background:${r.c}">${r.e}</span><div>${esc(r.n)}<br><small>${esc(r.s)}</small></div><b>−${fmt(-r.a)}</b></div>`).join('')}</div></div>`, tabs:true};
+}
+function scrMe(){
+  const n = S.myPost ? 1 : 0;
+  return {body:`<div class="pad"><div ${b(`feedh`)}><h2>Профиль</h2></div>
+    <div ${b(`card`, `display:flex;gap:14px;align-items:center`)}>${av('me').replace('class="av"', 'class="av" style="width:56px;height:56px;font-size:20px;background:#EF3124;color:#fff"')}<div><b style="font-size:18px">Вы</b><br><span style="color:var(--muted);font-size:13px">${n} ${n === 1 ? 'история' : 'историй'} · 12 друзей</span></div></div>
+    <div ${b(`lbl`)}>Ваши истории</div>
+    ${S.myPost ? postHTML(S.posts.find(p => p.id === S.myPost), false) : `<div ${b(`empty`)}>Оплатите счёт и сохраните вечер — он появится здесь.</div>`}</div>`, tabs:true};
+}
+
+function scrIntro(){
+  return {body:`<div class="intro">
+    <span ${b(`tag`)}>СИТУАЦИЯ</span>
+    <h2 ${b()}>Вам принесли счёт в ресторане</h2>
+    <p ${b()}>…и предложили расплатиться по карте. Пройдите сценарий в приложении банка, а затем оцените механику от 1 до 10.</p>
+    <p ${b('', `font-size:14px`)}>Потом вы пройдёте его ещё раз с новыми функциями и скажете, изменилась ли оценка. Деньги не списываются.</p>
+    <div ${b(`scene`)}><div class="hero" style="height:100%">${khachapuriArt()}<div class="shade"></div><div class="cap"><b>Хачапури и вино</b><span>Пятница, ужин на двоих</span></div></div></div>
+  </div>`, foot:`<button ${b('btn primary')} data-a="start">Начать</button>`};
+}
+
+/* ===================== шторки ===================== */
+const LABELS = ['', 'Совсем не моё', 'Совсем не моё', 'Скорее нет', 'Скорее нет', 'Так себе', 'Нормально', 'Нравится', 'Нравится', 'Очень нравится', 'Хочу такое'];
+function scoreColor(v){ return v <= 3 ? '#9A9A92' : v <= 6 ? '#C9601B' : 'var(--red)'; }
+
+function sheetHTML(){
+  if (S.sheet === 'save') return `<div class="sheet"><div class="grip"></div>
+    <h2>Сохранить этот вечер?</h2>
+    <p>Покупка превратится в историю: место, компания и впечатления. Друзья увидят её в ленте, а вы решите, показывать ли сумму.</p>
+    <div class="post" style="margin-bottom:18px">${cover('hv', 'Сегодня, 19:41', 1)}</div>
+    <button class="btn primary" data-a="saveYes">Да, сохранить</button>
+    <button class="btn ghost" data-a="saveNo">Нет, спасибо</button></div>`;
+  if (S.sheet === 'rate'){
+    const prev = lastScore(), r = S.rate, v = r.v, d = prev === null ? null : v - prev;
+    const p = (v - 1) / 9 * 100;
+    return `<div class="sheet"><div class="grip"></div>
+      <h2>${prev === null ? 'Как вам такая механика?' : 'С новой функцией оценка поднялась или опустилась?'}</h2>
+      <p>${prev === null ? 'Оплата по карте, чаевые и история вечера в ленте друзей. Передвиньте ползунок.' : `В прошлый раз вы поставили ${prev}. Оцените продукт целиком вместе с функцией «${esc(ROUNDS[S.round].title)}».`}</p>
+      <div class="score"><b id="scv" style="--sc:${r.touched ? scoreColor(v) : 'var(--line)'}">${v}</b><div><span id="scl">${r.touched ? LABELS[v] : 'Передвиньте ползунок'}</span><em id="scd" class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d === null ? '' : d > 0 ? `↑ на ${d}` : d < 0 ? `↓ на ${-d}` : 'без изменений'}</em></div></div>
+      <div class="slider"><div class="track"><i id="trk" style="--p:${p}%"></i></div>
+        ${prev !== null ? `<div class="prev" style="left:calc(17px + (100% - 34px) * ${(prev - 1) / 9})"><span>было ${prev}</span></div>` : ''}
+        <input type="range" id="rng" min="1" max="10" step="1" value="${v}" aria-label="Оценка от 1 до 10"></div>
+      <div class="ticks">${[1,2,3,4,5,6,7,8,9,10].map(n => `<span style="left:calc(17px + (100% - 34px) * ${(n - 1) / 9})">${n}</span>`).join('')}</div>
+      <div class="ends"><span>Совсем не моё</span><span>Хочу такое</span></div>
+      <div class="lbl">Почему? Необязательно</div>
+      <textarea class="field" id="rtext" placeholder="Что понравилось или смутило">${esc(r.c)}</textarea>
+      <button class="btn primary" id="rsub" style="margin-top:16px" data-a="submitRate" ${r.touched ? '' : 'disabled'}>Сохранить оценку</button></div>`;
+  }
+  if (S.sheet === 'next'){
+    const nx = ROUNDS[S.round + 1];
+    return `<div class="sheet"><div class="grip"></div>
+      <h2>Пройдите ещё раз с новыми функциями</h2>
+      <p>Потом скажите, поднялась ваша оценка или опустилась.</p>
+      <div class="newf"><span class="ic">${IC.split}</span><div><b>${esc(nx.title)}</b><span>${esc(nx.pitch)}</span></div></div>
+      <button class="btn primary" data-a="nextRound">Пройти ещё раз</button></div>`;
+  }
+  if (S.sheet === 'final') return `<div class="sheet"><div class="grip"></div>
+      <h2>Спасибо!</h2><p>Так менялась ваша оценка.</p>
+      <ul class="res">${S.results.map(r => `<li><span>${esc(r.title)}${r.delta !== null ? ` <span class="st ${r.delta > 0 ? 'paid' : ''}" style="margin-left:6px">${r.delta > 0 ? '+' : ''}${r.delta}</span>` : ''}</span><b>${r.score}</b><small>${r.comment ? esc(r.comment) : 'без комментария'}</small></li>`).join('')}</ul>
+      <button class="btn primary" data-a="copy" style="margin-top:12px">Скопировать ответы</button>
+      <button class="btn ghost" data-a="restart">Пройти заново</button></div>`;
+  return '';
+}
+
+/* ===================== отрисовка ===================== */
+let lastKey = '', lastSheet = null;
+function render(){
+  I = 0;
+  const app = document.getElementById('app');
+  const head = `<header class="top"><span ${b('logo')}><b>А</b><i></i></span><span ${b(`ttl`)}>Покупки</span><span ${b(`demo`)}>демо</span><button ${b(`ibtn`)} data-a="restart" aria-label="Начать заново">${IC.restart}</button></header>`;
+  let sc;
+  if (S.screen === 'intro') sc = scrIntro();
+  else if (S.tab === 'bill') sc = ({bill:scrBill, split:scrSplit, pay:scrPay, tips:scrTips, story:scrStory})[S.flow]();
+  else sc = ({feed:scrFeed, buys:scrBuys, me:scrMe})[S.tab]();
+
+  const key = S.screen + '|' + S.tab + '|' + S.flow + '|' + S.round;
+  const anim = key !== lastKey, build = S.build;
+  S.build = false;
+  const old = app.querySelector('.scroll'), top = old && !anim ? old.scrollTop : 0;
+
+  const dotBill = !S.paid;
+  const tabs = sc.tabs ? `<nav ${b(`tabbar`)}>
+    ${[['bill','Счёт',IC.bill],['feed','Лента',IC.feed],['buys','Покупки',IC.bag],['me','Профиль',IC.me]].map(([k, l, ic]) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-a="tab" data-x="${k}">${k === 'bill' && dotBill ? '<span class="dot"></span>' : ''}${ic}${l}</button>`).join('')}
+  </nav>` : '';
+  const sheetAnim = S.sheet && S.sheet !== lastSheet;
+  app.className = 'app' + (anim ? ' anim' : '') + (build ? ' build' : '');
+  app.innerHTML = `${head}<main class="scroll">${sc.body}</main>${sc.foot ? `<div class="foot">${sc.foot}</div>` : ''}${tabs}
+    ${sc.dock ? `<div class="dock"><div><b>Как вам механика?</b><small>Посмотрите ленту и оцените</small></div><button data-a="rate">Оценить</button></div>` : ''}
+    ${S.publishing ? `<div class="overlay"><div><b>Публикуем вашу историю</b><div class="bar"><i></i></div></div></div>` : ''}
+    ${S.sheet ? `<div class="scrim ${sheetAnim ? 'sanim' : ''}">${sheetHTML()}</div>` : ''}
+    <div class="toast" id="toast"></div>`;
+  const nw = app.querySelector('.scroll'); if (nw) nw.scrollTop = top;
+  if (anim) countUps(build ? 1500 : 250);
+  lastKey = key; lastSheet = S.sheet;
+  if (S.sheet === 'rate') bindSlider();
+  renderSide();
+}
+
+function countUps(delay){
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.dataset.count, dur = 900;
+    el.textContent = '0';
+    setTimeout(() => {
+      const t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = num(to * e); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }, delay);
+  });
+}
+
+function bindSlider(){
+  const rng = document.getElementById('rng'); if (!rng) return;
+  rng.addEventListener('input', () => {
+    const v = +rng.value, r = S.rate, prev = lastScore();
+    r.v = v; r.touched = true;
+    const scv = document.getElementById('scv');
+    scv.textContent = v; scv.style.setProperty('--sc', scoreColor(v));
+    scv.classList.remove('bump'); void scv.offsetWidth; scv.classList.add('bump');
+    document.getElementById('scl').textContent = LABELS[v];
+    document.getElementById('trk').style.setProperty('--p', (v - 1) / 9 * 100 + '%');
+    document.getElementById('rsub').disabled = false;
+    if (prev !== null){
+      const d = v - prev, el = document.getElementById('scd');
+      el.className = d > 0 ? 'up' : d < 0 ? 'down' : '';
+      el.textContent = d > 0 ? `↑ на ${d}` : d < 0 ? `↓ на ${-d}` : 'без изменений';
+    }
+  });
+}
+
+function renderSide(){
+  const side = document.getElementById('side');
+  const rows = ROUNDS.map((r, i) => {
+    const res = S.results[i]; let cls = '', st = 'впереди';
+    if (res){ cls = 'done'; st = res.delta === null ? `оценка ${res.score}` : `${res.score} (${res.delta > 0 ? '+' : ''}${res.delta})`; }
+    else if (S.screen !== 'intro' && i === S.round){ cls = 'now'; st = 'сейчас'; }
+    return `<li class="${cls}"><span class="n">${i + 1}</span><span class="t">${esc(r.title)}</span><span class="s">${st}</span></li>`;
+  }).join('');
+  side.innerHTML = `<div class="eyebrow">ПОКУПКИ · ПРОТОТИП ДЛЯ ТЕСТА</div>
+    <h1>Ваш вечер. <em>Ваша история.</em></h1>
+    <p>Вам принесли счёт в ресторане и предложили расплатиться по карте. Пройдите сценарий в телефоне и оцените механику от 1 до 10, потом пройдите ещё раз с новыми функциями.</p>
+    <ol class="rounds">${rows}</ol>
+    <div class="note">${IC.lock}Интерактивная демонстрация, деньги не списываются</div>`;
+}
+
+let toastT;
+function toast(m){ const t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1900); }
+
+/* ===================== действия ===================== */
+const A = {
+  start(){ startRound(0); },
+  restart(){ reset(); lastKey = ''; lastSheet = null; render(); },
+  hideHint(){ S.hint = false; render(); },
+  tab(x){ S.tab = x; render(); },
+  back(x){ S.flow = x; render(); },
+  openSplit(){ if (!S.split) S.split = {friends:[], mode:'equal', assign:{}, status:{}}; S.flow = 'split'; render(); },
+  friend(x){
+    const sp = S.split, i = sp.friends.indexOf(x);
+    if (i >= 0){ sp.friends.splice(i, 1); Object.values(sp.assign).forEach(a => { const j = a.indexOf(x); if (j >= 0) a.splice(j, 1); }); }
+    else { sp.friends.push(x); Object.values(sp.assign).forEach(a => a.push(x)); }
+    render();
+  },
+  mode(x){ S.split.mode = x; render(); },
+  assign(x){
+    const [i, p] = x.split('|'), ppl = ['me', ...S.split.friends];
+    const set = S.split.assign[i] || (S.split.assign[i] = [...ppl]);
+    const j = set.indexOf(p);
+    if (j >= 0){ if (set.length > 1) set.splice(j, 1); else toast('Кто-то должен заплатить за позицию'); } else set.push(p);
+    render();
+  },
+  toPay(x, el){ if (el && el.closest('.foot') && S.flow === 'bill') S.split = null; S.flow = 'pay'; render(); },
+  pay(){
+    S.paying = true; render();
+    setTimeout(() => {
+      S.paying = false; S.paid = true; S.flow = 'tips'; render();
+      if (S.split && S.split.friends.length){
+        S.split.friends.forEach((f, i) => setTimeout(() => {
+          S.split.status[f] = 'paid';
+          if (S.flow === 'tips' && S.tab === 'bill') render();
+          toast(`${first(f)} перевёл(а) ${fmt(shares()[f])}`);
+        }, 1800 + i * 1300));
+      }
+    }, 1200);
+  },
+  tip(x){ S.tipPct = +x; render(); },
+  tipGo(){ S.tipDone = true; toast(`Чаевые ${fmt(tipSum())} отправлены Нино`); S.sheet = 'save'; render(); },
+  noTip(){ S.tipPct = 0; S.tipDone = true; S.sheet = 'save'; render(); },
+  saveYes(){ S.sheet = null; S.compose = {text:'', stars:0, show:true, aud:'friends'}; S.flow = 'story'; render(); },
+  saveNo(){ S.sheet = null; S.flowDone = true; S.tab = 'feed'; render(); },
+  chip(x){ const t = S.compose.text.trim(); S.compose.text = t ? `${t.replace(/[.!]$/, '')}. ${x}` : x; render(); },
+  star(x){ S.compose.stars = +x; render(); },
+  aud(x){ S.compose.aud = x; render(); },
+  toggleShow(){ S.compose.show = !S.compose.show; render(); },
+  publish(){
+    S.publishing = true; render();
+    setTimeout(() => {
+      const c = S.compose, id = 'm' + Date.now();
+      S.posts.unshift({id, who:'me', place:'hv', text:c.text.trim(), amount:TOTAL, show:c.show, time:'только что', stars:c.stars || null, reacts:{},
+        split: S.split && S.split.friends.length ? [...S.split.friends] : null, private: c.aud === 'me'});
+      S.myPost = id; S.publishing = false; S.flowDone = true; S.tab = 'feed'; S.flow = 'bill';
+      render(); toast('История опубликована');
+    }, 1300);
+  },
+  react(x){ const [id, e] = x.split('|'); S.mine[id] = S.mine[id] === e ? undefined : e; render(); },
+  rate(){ const prev = lastScore(); S.rate = {v: prev === null ? 5 : prev, touched: prev !== null, c:''}; S.sheet = 'rate'; render(); },
+  submitRate(){
+    const prev = lastScore(), v = S.rate.v;
+    S.results.push({title:ROUNDS[S.round].title, score:v, delta: prev === null ? null : v - prev, comment:S.rate.c.trim()});
+    S.sheet = S.round + 1 < ROUNDS.length ? 'next' : 'final'; render();
+  },
+  nextRound(){ startRound(S.round + 1); },
+  async copy(){
+    const txt = S.results.map(r => `${r.title}: ${r.score}${r.delta !== null ? ` (${r.delta > 0 ? '+' : ''}${r.delta})` : ''}${r.comment ? ' — ' + r.comment : ''}`).join('\n');
+    try { await navigator.clipboard.writeText(txt); toast('Ответы скопированы'); } catch(e){ toast('Не получилось скопировать'); }
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const f = A[el.dataset.a]; if (f) f(el.dataset.x, el);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'ctext' && S.compose) S.compose.text = e.target.value;
+  if (e.target.id === 'rtext' && S.rate) S.rate.c = e.target.value;
+});
+render();
+</script>
+</body>
+</html>
